@@ -1,0 +1,201 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Liste Des Documents Paramétrés</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">
+                {{ currentUser.nom }} {{ currentUser.prenom }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+
+
+
+
+    <!-- table -->
+
+    <div class="table-wrapper">
+      <!-- En-tête avec la barre de filtre et les boutons -->
+      <div class="table-header d-flex justify-content-between align-items-center flex-wrap p-2">
+        <div class="table-title fw-bold fs-4">Liste des Documents Paramétrés</div>
+
+        <!-- Barre de filtre -->
+        <div class="button-base" (click)="toggleFiltersPopup($event)">
+          <div class="text">Filters</div>
+          <i class="fa fa-filter"></i>
+        </div>
+
+        <!-- Popup de filtres -->
+        <div *ngIf="showFiltersPopup" class="filters-popup-overlay" (click)="$event.stopPropagation()">
+          <div class="filters-popup-content">
+            <h3>Filtrer les Documents</h3>
+            <div class="filter-field custom-select">
+
+            </div>
+            <div class="filter-field">
+              <label for="nom">Nom:</label>
+              <input type="text" id="nom" [(ngModel)]="filters.nom" placeholder="Filtrer par nom">
+            </div>
+
+
+
+            <div class="filter-field">
+              <label for="typeDocument">Type:</label>
+              <input type="text" id="typeDocument" [(ngModel)]="filters.typeDocument" placeholder="Filtrer par type">
+            </div>
+
+            <!-- Nouveau champ de filtre pour la date de création -->
+            <div class="filter-field">
+              <label for="dateCreation">Date de création:</label>
+              <input type="date" id="dateCreation" [(ngModel)]="filters.dateCreation" placeholder="Filtrer par date">
+            </div>
+
+            <div class="filter-buttons">
+              <button class="btn1 rounded" (click)="applyFilters()">Filtrer</button>
+              <button class="btn3 rounded" (click)="resetFilters()">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+        <!-- Boutons d'action -->
+        <div class="d-flex flex-wrap gap-2 mt-2 mt-md-0">
+          <button class="btn1 rounded" [routerLink]="['/parametragedocument']">
+            <i class="fas fa-plus"></i> Paramétrer un document
+          </button>
+          <button class="btn1 rounded" (click)="showSuppConfirmationPopup()"
+            [disabled]="selectedDocumentIds.length === 0">
+            <i class="fas fa-ban"></i> Supprimer
+          </button>
+
+
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Table responsive -->
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span>-</span></th>
+              <th scope="col">Nom du document </th>
+              <th scope="col">Crée par</th>
+              <th scope="col">Type</th>
+
+
+
+
+              <!-- Colonne "Date de soumission" avec tri -->
+              <th scope="col">
+                Date de création
+                <i class="fas fa-arrow-up arrow-icon" [class.rotated]="activePopup === 'date'"
+                  (click)="toggleSortPopup('date', $event)" style="cursor: pointer; margin-left: 8px;"></i>
+
+                <!-- Popup de tri -->
+                <div class="popup-sort" *ngIf="activePopup === 'date'" (click)="$event.stopPropagation()">
+                  <p (click)="sortBy('recent')">Trier par plus récent</p>
+                  <p (click)="sortBy('oldest')">Trier par plus ancien</p>
+                </div>
+              </th>
+
+
+
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let documentParametre of displayedDocs">
+              <td>
+                <input type="checkbox" [checked]="selectedDocumentIds.includes(documentParametre.id)"
+                  (change)="toggleSelection(documentParametre.id)">
+              </td>
+              <td>{{ documentParametre.nom }}</td>
+              <td>{{ documentParametre.user?.nom || 'Inconnu' }} {{ documentParametre.user?.prenom || 'Inconnu' }}</td>
+
+
+              <td>{{ getTypeLabel(documentParametre.typeDocument) }}</td>
+
+              <td>{{ documentParametre.datecreation | date:'dd/MM/yyyy' }}<br>
+                {{documentParametre.datecreation | date:'à HH:mm'}}</td>
+
+              <td>
+                <a [routerLink]="['/detaildocparamtre', documentParametre.id]" class="action-icon"><i
+                    class="fas fa-eye"></i></a>
+                <a class="action-icon" [routerLink]="['/updatedocparametre', documentParametre.id]">
+                  <i class="fas fa-edit"></i>
+                </a>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Remplacez le mat-paginator par ce code -->
+      <div class="custom-pagination">
+        <button (click)="previousPage()" [disabled]="currentPage === 0">
+          <i class="fas fa-chevron-left"></i> <!-- Icône précédent -->
+        </button>
+
+        <span class="page-info">
+          {{ getDisplayedRange() }} sur {{ filteredDocuments.length }}
+        </span>
+
+        <button (click)="nextPage()" [disabled]="currentPage >= getTotalPages() - 1">
+          <i class="fas fa-chevron-right"></i> <!-- Icône suivant -->
+        </button>
+      </div>
+    </div>
+
+
+
+
+
+
+  </div>
+</div>
+<div *ngIf="showSuppDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir supprimer ce document paramétré?</p>
+    <button class="btn2" (click)="SupprimerDoc()">Supprimer</button>
+    <button class="btn3" (click)="cancelSupp()">Annuler</button>
+  </div>
+</div>

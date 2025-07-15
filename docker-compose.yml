@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./docify-frontend
+    container_name: docify-frontend
+    networks:
+      - docify-net
+    expose:
+      - "80"
+    restart: always
+
+  backend:
+    build: ./docify-backend
+    container_name: docify-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/docify-back
+      SPRING_DATASOURCE_USERNAME: docify
+      SPRING_DATASOURCE_PASSWORD: docifypass
+      FILE_UPLOAD_DIR: /tmp/uploads
+      BREVO_API_KEY: ""  # 🔐 Remplace par ta vraie clé API
+    networks:
+      - docify-net
+    ports:
+      - "8081:8080"
+    restart: always
+
+  caddy:
+    image: caddy:2
+    container_name: docify-caddy
+    ports:
+      - "80:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - docify-net
+    restart: always
+
+  mysql:
+    image: mysql:8
+    container_name: docify-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: docify-back
+      MYSQL_USER: docify
+      MYSQL_PASSWORD: docifypass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-config/my.cnf:/etc/mysql/conf.d/my.cnf
+    networks:
+      - docify-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
+
+networks:
+  docify-net:
+    driver: bridge

@@ -1,0 +1,50 @@
+<div class="container">
+  <!-- Première ligne : Image avec marge en haut -->
+  <div class="row mt-5 mb-3">
+    <div class="col text-center">
+      <img src="/assets/logo2.png" alt="Logo" class="img-fluid" style="max-width: 180px;">
+    </div>
+  </div>
+
+  <!-- Champ pour saisir l'email avec marge en bas -->
+  <div class="row mb-3">
+    <div class="col">
+      <label for="email" class="form-label">Email</label>
+      <input
+        class="form-control"
+        id="email"
+        type="email"
+        [formControl]="emailControl"
+        placeholder="Entrez votre email"
+        [ngClass]="{'is-invalid': isEmailInvalid}"
+      />
+      <div *ngIf="isEmailInvalid" class="invalid-feedback">
+        {{ emailError }}
+      </div>
+
+
+    </div>
+  </div>
+
+  <!-- Bouton de soumission avec marge en bas -->
+  <div class="row mb-3">
+    <div class="col text-center">
+      <button
+        class="btn btn-primary"
+        (click)="sendEmail()"
+        [disabled]="emailControl.invalid"
+      >
+        Envoyer
+      </button>
+    </div>
+  </div>
+
+  <!-- Message de notification -->
+  <div *ngIf="emailSent !== null" class="row">
+    <div class="col">
+      <div [class]="messageClass">
+        {{ message }}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style="margin-left: 0.05px; width: 100%;">
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <div class="col-6">
+              <h2 class="mb-0">Détails Du Document Paramétré</h2>
+            </div>
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+              <p class="mb-0" (click)="goToProfile()" style="cursor: pointer;">Sami Mohamed</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="back-button mb-3" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <div class="card p-3">
+      <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+        <h5>Détails Du Document Paramétré</h5>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn responsive-btn me-2" *ngIf="documentParametre"
+            [routerLink]="['/updatedocparametre', documentParametre.id]">
+            <i class="fas fa-edit"></i> Modifier
+          </button>
+
+        </div>
+      </div>
+
+      <div class="card-body" *ngIf="documentParametre">
+        <!-- Première ligne -->
+        <div class="row mb-4">
+          <div class="col-md-4 col-12 mb-2">
+            <strong>Nom :</strong><br>
+            <span class="custom-box">{{ documentParametre.nom }}</span>
+          </div>
+          <div class="col-md-4 col-12 mb-2">
+            <strong>Format :</strong><br>
+            <span class="custom-box">{{ documentParametre.format }}</span>
+          </div>
+          <div class="col-md-4 col-12 mb-2">
+            <strong>Type :</strong><br>
+            <span class="custom-box">{{ documentParametre.typeDocument }}</span>
+          </div>
+        </div>
+
+        <!-- Deuxième ligne -->
+        <div class="row">
+          <div class="col-md-4 col-12 mb-2">
+            <strong>Date de création :</strong><br>
+            <span class="custom-box">{{ documentParametre.datecreation | date:'dd/MM/yyyy' }}
+              {{documentParametre.datecreation | date:'à HH:mm'}}</span>
+          </div>
+          <div class="col-md-4 col-12 mb-2">
+            <strong>Dernière modification :</strong><br>
+            <span class="custom-box" *ngIf="documentParametre.dernieremodification; else jamaisModifie">
+              {{ documentParametre.dernieremodification | date:'dd/MM/yyyy' }} {{documentParametre.dernieremodification
+              | date:'à HH:mm'}}
+            </span>
+            <ng-template #jamaisModifie>
+              <span class="custom-box">Document jamais modifié</span>
+            </ng-template>
+          </div>
+          <div class="col-md-4 col-12 mb-2">
+            <strong>Créé par :</strong><br>
+            <span class="custom-box">
+              {{ documentParametre.user?.nom || 'Inconnu' }} {{ documentParametre.user?.prenom || 'Inconnu' }}
+            </span>
+          </div>
+          <div class="row mb-3">
+            <div class="col-12">
+              <div class="form-group">
+                <label class="form-label fw-bold">Description</label>
+                <div class="description-field p-3 bg-light rounded">
+                  {{ documentParametre.description || 'Aucune description disponible' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+</div>

@@ -1,0 +1,454 @@
+
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Création d'un Workflow</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()" style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{ currentUser.nom }}
+                {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <form (ngSubmit)="submit()">
+
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Initiation du workflow</h5>
+
+
+            <!-- 1ere ligne (Type de notification envoyée ) -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p class="mb-1">Type de notification envoyée</p>
+                <div class="row">
+                  <!-- Exemple pour l'initiation -->
+                  <div class="row">
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': smsButtonActive.initiation}"
+                              (click)="toggleSms('initiation'); $event.preventDefault()">SMS</button>
+                    </div>
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': emailButtonActive.initiation}"
+                              (click)="toggleEmail('initiation'); $event.preventDefault()">Email</button>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-12">
+                      <div *ngIf="formSubmitted && formErrors['initiation']" class="text-danger mt-2">
+                        {{ formErrors['initiation'] }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2 eme ligne (Vos emails et SMS avec cartes) -->
+            <div class="row">
+              <div class="col-md-6" *ngIf="showSmsCard.initiation">
+                <label class="form-label">Votre SMS</label>
+                <div class="card card-custom" [ngClass]="{'expanded': expandedSmsCard.initiation}">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div *ngIf="!expandedSmsCard.initiation && shouldTruncate(smsContent.initiation)" class="truncated-text">
+                          <div [innerHTML]="truncateText(smsContent.initiation)"></div>
+                        </div>
+                        <div *ngIf="expandedSmsCard.initiation || !shouldTruncate(smsContent.initiation)" [innerHTML]="smsContent.initiation"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('initiation', 'sms'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                    <a *ngIf="shouldTruncate(smsContent.initiation)" class="see-more-btn" (click)="toggleCardExpansion('initiation', 'sms')">
+                      {{ expandedSmsCard.initiation ? 'Voir moins' : 'Voir plus' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6" *ngIf="showEmailCard.initiation">
+                <label class="form-label">Votre email</label>
+                <div class="card card-custom" [ngClass]="{'expanded': expandedEmailCard.initiation}">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div *ngIf="!expandedEmailCard.initiation && shouldTruncate(emailContent.initiation)" class="truncated-text">
+                          <div [innerHTML]="truncateText(emailContent.initiation)"></div>
+                        </div>
+                        <div *ngIf="expandedEmailCard.initiation || !shouldTruncate(emailContent.initiation)" [innerHTML]="emailContent.initiation"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('initiation', 'email'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                    <a *ngIf="shouldTruncate(emailContent.initiation)" class="see-more-btn" (click)="toggleCardExpansion('initiation', 'email')">
+                      {{ expandedEmailCard.initiation ? 'Voir moins' : 'Voir plus' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
+
+
+
+    <!-- 2eme carte -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Validation du workflow</h5>
+            <!-- Première ligne -->
+            <div class="row mb-3">
+
+
+            </div>
+            <!-- Deuxième ligne -->
+            <div class="row mb-3">
+
+              <!-- Type de notification envoyée -->
+              <div class="col-md-6">
+                <p class="mb-1">Type de notification envoyée</p>
+                <div class="row">
+                  <!-- Exemple pour la validation -->
+                  <div class="row">
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': smsButtonActive.validation}"
+                              (click)="toggleSms('validation'); $event.preventDefault()">SMS</button>
+                    </div>
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': emailButtonActive.validation}"
+                              (click)="toggleEmail('validation'); $event.preventDefault()">Email</button>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-12">
+                      <div *ngIf="formSubmitted && formErrors['validation']" class="text-danger mt-2">
+                        {{ formErrors['validation'] }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+            <div class="row mb-3">
+              <div class="col-md-6" *ngIf="showSmsCard.validation">
+                <label class="form-label">Votre SMS</label>
+                <div class="card card-custom" [ngClass]="{'expanded': expandedSmsCard.validation}">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div *ngIf="!expandedSmsCard.validation && shouldTruncate(smsContent.validation)" class="truncated-text">
+                          <div [innerHTML]="truncateText(smsContent.validation)"></div>
+                        </div>
+                        <div *ngIf="expandedSmsCard.validation || !shouldTruncate(smsContent.validation)" [innerHTML]="smsContent.validation"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('validation', 'sms'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                    <a *ngIf="shouldTruncate(smsContent.validation)" class="see-more-btn" (click)="toggleCardExpansion('validation', 'sms')">
+                      {{ expandedSmsCard.validation ? 'Voir moins' : 'Voir plus' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6" *ngIf="showEmailCard.validation">
+                <label class="form-label">Votre email</label>
+                <div class="card card-custom" [ngClass]="{'expanded': expandedEmailCard.validation}">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div *ngIf="!expandedEmailCard.validation && shouldTruncate(emailContent.validation)" class="truncated-text">
+                          <div [innerHTML]="truncateText(emailContent.validation)"></div>
+                        </div>
+                        <div *ngIf="expandedEmailCard.validation || !shouldTruncate(emailContent.validation)" [innerHTML]="emailContent.validation"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('validation', 'email'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                    <a *ngIf="shouldTruncate(emailContent.validation)" class="see-more-btn" (click)="toggleCardExpansion('validation', 'email')">
+                      {{ expandedEmailCard.validation ? 'Voir moins' : 'Voir plus' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3eme carte -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Relance du workflow</h5>
+            <!-- Première ligne -->
+            <!-- Deuxième ligne -->
+            <div class="row mb-3">
+
+              <!-- Type de notification envoyée -->
+              <div class="col-md-6">
+                <p class="mb-1">Type de notification envoyée</p>
+                <div class="row">
+                  <!-- Exemple pour l'initiation -->
+                  <div class="row">
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': smsButtonActive.relance}"
+                              (click)="toggleSms('relance'); $event.preventDefault()">SMS</button>
+                    </div>
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': emailButtonActive.relance}"
+                              (click)="toggleEmail('relance'); $event.preventDefault()">Email</button>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-12">
+                      <div *ngIf="formSubmitted && formErrors['relance']" class="text-danger mt-2">
+                        {{ formErrors['relance'] }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="nombreRelances" class="form-label">Nombre de relances automatiques <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="nombreRelances"
+                       min="1" placeholder="Nombre de relances"
+                       [(ngModel)]="formData.nombreDeRelance"
+                       name="nombreDeRelance"
+                       [ngClass]="{'is-invalid': formSubmitted && formErrors['nombreDeRelance']}"
+                       (ngModelChange)="onNombreRelanceChange()">
+                <div *ngIf="formSubmitted && formErrors['nombreDeRelance']" class="invalid-feedback">
+                  {{ formErrors['nombreDeRelance'] }}
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+            <div class="row">
+              <div class="col-md-6" *ngIf="showSmsCard.relance">
+                <label class="form-label">Votre SMS</label>
+                <div class="card card-custom" [ngClass]="{'expanded': expandedSmsCard.relance}">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div *ngIf="!expandedSmsCard.relance && shouldTruncate(smsContent.relance)" class="truncated-text">
+                          <div [innerHTML]="truncateText(smsContent.relance)"></div>
+                        </div>
+                        <div *ngIf="expandedSmsCard.relance || !shouldTruncate(smsContent.relance)" [innerHTML]="smsContent.relance"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('relance', 'sms'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                    <a *ngIf="shouldTruncate(smsContent.relance)" class="see-more-btn" (click)="toggleCardExpansion('relance', 'sms')">
+                      {{ expandedSmsCard.relance ? 'Voir moins' : 'Voir plus' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6" *ngIf="showEmailCard.relance">
+                <label class="form-label">Votre email</label>
+                <div class="card card-custom" [ngClass]="{'expanded': expandedEmailCard.relance}">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div *ngIf="!expandedEmailCard.relance && shouldTruncate(emailContent.relance)" class="truncated-text">
+                          <div [innerHTML]="truncateText(emailContent.relance)"></div>
+                        </div>
+                        <div *ngIf="expandedEmailCard.relance || !shouldTruncate(emailContent.relance)" [innerHTML]="emailContent.relance"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('relance', 'email'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                    <a *ngIf="shouldTruncate(emailContent.relance)" class="see-more-btn" (click)="toggleCardExpansion('relance', 'email')">
+                      {{ expandedEmailCard.relance ? 'Voir moins' : 'Voir plus' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
+    <!-- 4eme carte -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Clôture du workflow</h5>
+
+            <!-- Première ligne avec champ de texte initialisé -->
+
+
+            <!-- Deuxième ligne -->
+            <div class="row mb-3">
+
+              <!-- Type de notification envoyée -->
+              <div class="col-md-6">
+                <p class="mb-1">Type de notification envoyée</p>
+                <div class="row">
+                  <!-- Exemple pour l'initiation -->
+                  <div class="row">
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': smsButtonActive.cloture}"
+                              (click)="toggleSms('cloture'); $event.preventDefault()">SMS</button>
+                    </div>
+                    <div class="col-6">
+                      <button type="button" class="btn notification-btn"
+                              [ngClass]="{'active': emailButtonActive.cloture}"
+                              (click)="toggleEmail('cloture'); $event.preventDefault()">Email</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Archivage automatique des documents? <input class="ms-2" [(ngModel)]="formData.archivageAutomatiqueDesDocuments" type="checkbox" name="archivageAutomatiqueDesDocuments" /></label>
+
+              </div>
+
+
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <div *ngIf="formSubmitted && formErrors['cloture']" class="text-danger mt-2">
+                  {{ formErrors['cloture'] }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+            <div class="row mb-3">
+              <!-- Carte SMS -->
+              <div class="col-md-6" *ngIf="showSmsCard.cloture">
+                <label class="form-label">Votre SMS</label>
+                <div class="card card-custom">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div [innerHTML]="smsContent.cloture"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('cloture', 'sms'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Carte Email -->
+              <div class="col-md-6" *ngIf="showEmailCard.cloture">
+                <label class="form-label">Votre email</label>
+                <div class="card card-custom">
+                  <div class="card-body card-body-custom">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="text-wrapper">
+                        <div [innerHTML]="emailContent.cloture"></div>
+                      </div>
+                      <a class="action-icon" (click)="openmodal('cloture', 'email'); $event.stopPropagation()">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+    <!-- Ligne avec les boutons Créer et Annuler -->
+      <div class="row mt-4">
+
+
+        <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+          <button type="button" class="btn responsive-btn col-12 col-md-2 me-2 mb-2 mb-md-0" (click)="saveOnly()">Enregistrer</button>
+
+          <button type="button" class="btn create-btn col-12 col-md-2 mb-2 mb-md-0" (click)="submit('saveAndLaunch')">
+            Enregistrer et Lancer
+          </button>
+
+        </div>
+      </div>
+    </form>
+    </div>
+
+  </div>
+

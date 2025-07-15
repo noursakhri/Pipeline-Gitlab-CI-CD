@@ -1,0 +1,48 @@
+<div class="container-fluid bg-primary-custom d-flex vh-100">
+  <div class="row flex-grow-1 w-100">
+
+    <!-- Left Section -->
+    <div class="col-md-4 p-4 text-white d-flex flex-column align-items-center justify-content-center h-100">
+      <!-- Logo -->
+      <div class="mb-3">
+        <img class="img-fluid w-25 w-md-100" [src]="'./assets/logo.png'" alt="Logo">
+      </div>
+
+      <!-- Hero Text -->
+      <div class="text-center text-md-start w-100">
+        <p class="hero-text text-responsive fw-bold">
+          Simplifiez la gestion de vos documents, optimisez votre performance
+        </p>
+      </div>
+
+      <!-- Illustration -->
+      <div class="d-flex flex-grow-1 align-items-center justify-content-center w-100">
+        <img [src]="'./assets/image0.png'" alt="Documents illustration" class="img-fluid img-responsive">
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="col-md-8 d-flex min-vh-100 justify-content-center align-items-center p-4 right-section">
+      <div class="text-center d-flex flex-column align-items-center">
+        <div class="mb-4">
+          <img class="img-fluid mx-auto d-block" [src]="'./assets/logo2.png'" alt="Logo" style="max-width: 200px; height: auto;">
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+          <button class="btn btn-custom-primary btn-lg" [routerLink]="'/signup'">Sign up</button>
+          <button class="btn btn-custom-outline btn-lg" [routerLink]="'/login'">Log in</button>
+
+        </div>
+
+        <div class="text-center">
+          <a class="text-decoration-underline text-muted me-3" (click)="openDemoDialog()" style="cursor: pointer;">Voulez-vous regarder un démo ?</a>
+        </div>
+      </div>
+
+      <div class="position-absolute bottom-0 end-0 mb-3 me-3">
+        <img class="img-fluid" [src]="'./assets/image-20.png'" alt="Developer logo" style="max-width: 100px;">
+      </div>
+    </div>
+
+  </div>
+</div>

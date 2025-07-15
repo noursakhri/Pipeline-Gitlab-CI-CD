@@ -1,0 +1,221 @@
+.progress-wrapper {
+  position: relative;
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+.progress-bar {
+  background-color: #0d47a1 !important; /* Bleu foncé */
+}
+
+.progress-badge {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.progress-badge .badge {
+  font-size: 0.75rem;
+  padding: 0.35em 0.65em;
+  background-color: #0d47a1 !important; /* Même bleu foncé pour le badge */
+}
+/* Styles pour les boutons avec fond blanc et contour bleu */
+.responsive-btn {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #0d47a1; /* Contour bleu foncé */
+  color: #0d47a1; /* Texte bleu foncé */
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px; /* Coins légèrement arrondis */
+}
+
+/* Effet au survol (hover) */
+.responsive-btn:hover {
+  background-color: #0d47a1; /* Fond bleu foncé */
+  color: white; /* Texte en blanc */
+  transform: translateY(-2px); /* Effet de montée */
+}
+.action-icon {
+  color: #0d47a1;
+  cursor: pointer; /* Ajoute un curseur pointer pour indiquer que c'est cliquable */
+  position: relative; /* Nécessaire pour positionner la pseudo-classe */
+  font-size: 1.8rem; /* Augmente la taille de l'icône */
+}
+
+
+.strikethrough::after {
+  content: ''; /* Crée un élément vide */
+  position: absolute;
+  top: 50%; /* Place la ligne au centre verticalement */
+  left: -8px; /* Déplace la ligne légèrement vers la gauche */
+  width: 170%; /* Augmente la largeur de la ligne (120% de la largeur de l'icône) */
+  height: 2px; /* Épaisseur de la ligne */
+  background-color: #0d47a1; /* Couleur de la ligne, la même que celle de l'icône */
+  transform: rotate(135deg); /* Incline la ligne à 45 degrés */
+  transform-origin: center; /* Centre la ligne pour qu'elle parte du centre */
+  z-index: 1; /* S'assure que la ligne est au-dessus de l'icône */
+}
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Assure que le popup est au-dessus de tout */
+}
+
+.popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  max-width: 400px;
+  width: 80%; /* Largeur flexible pour rendre le popup responsive */
+}
+.popup-content button {
+  margin: 10px;
+}
+.btn2 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: #0b3c87;
+  border: 2px solid #0b3c87;
+  color: white;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+/* Bouton annuler */
+.btn3 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #797979;
+  color: #797979;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+
+.btn3:hover {
+  background-color: #797979;
+  color: white;
+  transform: translateY(-2px);
+}
+.assigned-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+}
+
+.assigned-label {
+  color: #333;
+  font-size: 14px;
+}
+
+.assigned-users {
+  display: flex;
+  gap: 8px;
+}
+
+.assigned-user {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 14px;
+  color: #333;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.status-utilisateur,
+.status-utilisateur * {
+  box-sizing: border-box;
+}
+
+.status-utilisateur {
+  border-radius: 15.39px;
+  padding: 1.92px 7.69px 1.92px 5.77px;
+  display: flex;
+  flex-direction: row;
+  gap: 5.77px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 94px;
+  position: relative;
+}
+/* Style pour statut actif */
+.status-utilisateur.TERMINE {
+  background: rgba(5, 196, 117, 0.2);
+}
+.status-utilisateur.TERMINE .dot2 {
+  background: #05c475;
+}
+.status-utilisateur.TERMINE .text {
+  color: #05c475;
+}
+
+/* Style pour statut inactif */
+.status-utilisateur.EN_ATTENTE {
+  background: rgba(223, 164, 0, 0.3);
+}
+.status-utilisateur.EN_ATTENTE .dot2 {
+  background: #dfa400;
+}
+.status-utilisateur.EN_ATTENTE .text {
+  color: #dfa400;
+}
+
+/* Style pour statut inactif */
+.status-utilisateur.CLOTURE {
+  background: rgba(255, 0, 0, 0.2);
+}
+.status-utilisateur.CLOTURE .dot2 {
+  background: #ff0000;
+}
+.status-utilisateur.CLOTURE .text {
+  color: #ff0000;
+}
+/* Style pour statut inactif */
+.status-utilisateur.LANCE {
+  background: rgba(13, 71, 161, 0.2);
+}
+.status-utilisateur.LANCE .dot2 {
+  background: #0d47a1;
+}
+.status-utilisateur.LANCE .text {
+  color: #0d47a1;
+}
+.dot {
+  flex-shrink: 0;
+  width: 7.69px;
+  height: 7.69px;
+  position: relative;
+  overflow: hidden;
+}
+
+.dot2 {
+  border-radius: 50%;
+  width: 5.77px;
+  height: 5.77px;
+  position: absolute;
+  left: 0.96px;
+  top: 0.96px;
+}
+.text {
+  text-align: center;
+  font-family: "Inter-Medium", sans-serif;
+  font-size: 11.5px;
+  line-height: 17.3px;
+  font-weight: 500;
+  position: relative;
+}

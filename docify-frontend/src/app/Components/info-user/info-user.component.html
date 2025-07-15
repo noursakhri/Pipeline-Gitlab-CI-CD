@@ -1,0 +1,179 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Informations Générales de l'utilisateur</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" (click)="goToProfile()" style="cursor: pointer;">{{ currentUser.nom }}
+                {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+
+    <div class="card p-3">
+      <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+        <h5>Informations Générales de l'utilisateur</h5>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn responsive-btn me-2" [routerLink]="['/modifieruser', user.id]">
+            <i class="fas fa-edit"></i> Modifier
+          </button>
+          <button *ngIf="user.status === 'INACTIF'" class="btn responsive-btn me-2" (click)="showactivationPopup()">
+            <i class="fas fa-user-check"></i> Activer
+          </button>
+          <button *ngIf="user.status === 'ACTIF'" class="btn responsive-btn me-2"
+            (click)="showDesactivConfirmationPopup()">
+            <i class="fas fa-ban"></i> Désactiver
+          </button>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <!-- 1ère Colonne: Image + Nom + Prénom -->
+        <div class="col-12 col-md-3 d-flex flex-column align-items-center text-center mb-3 mb-md-0">
+          <img src="./assets/sami.png" alt="Utilisateur" class="img-fluid mb-2" width="80" />
+          <p class="fw-bold">{{ user.nom }} {{ user.prenom }}</p>
+        </div>
+
+        <!-- 2ème Colonne: Infos -->
+        <div class="col-12 col-md-9">
+          <div class="row">
+            <!-- Première ligne -->
+            <div class="col-12 col-md-4 mb-3">
+              <p><strong>Status:</strong><br> {{ user.status }}</p>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+              <p><strong>Email:</strong><br>
+                <span class="custom-box text-break">{{ user.email }}</span>
+              </p>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+              <p><strong>Date de création:</strong><br>
+                <span class="custom-box">{{ user.datecreation | date: 'dd/MM/yyyy à HH:mm' }}</span>
+              </p>
+            </div>
+
+            <!-- Deuxième ligne -->
+            <div class="col-12 col-md-4 mb-3">
+              <p><strong>Rôle:</strong><br>
+                <span class="custom-box">{{ user.role }}</span>
+              </p>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+              <p><strong>Dernière connexion:</strong><br>
+                <ng-container *ngIf="user.derniereconnexion; else jamaisConnecte">
+                  <span class="custom-box">{{ user.derniereconnexion | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                </ng-container>
+                <ng-template #jamaisConnecte>
+                  <span class="custom-box">L'utilisateur ne s'est jamais connecté</span>
+                </ng-template>
+              </p>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+              <p><strong>Créé par:</strong><br>
+                <span class="custom-box">{{ user.createurNomComplet || 'inconnu'}}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Table Historique -->
+    <div class="table-wrapper">
+      <div class="table-title">Historique d'actions</div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span>-</span></th>
+              <th scope="col">
+                Date & Heure
+                <i class="fas fa-arrow-up arrow-icon" (click)="toggleSortPopup('submission', $event)"></i>
+
+                <!-- Popup de tri pour la date de soumission -->
+                <div class="sortDatePopup" *ngIf="activePopup === 'submission'">
+                  <div class="sort-date-popup-content">
+                    <p (click)="sortBy('recent')">Plus récent</p>
+                    <p (click)="sortBy('old')">Plus ancien</p>
+                  </div>
+                </div>
+              </th>
+              <th scope="col">Type d’Action</th>
+              <th scope="col">Détails</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let action of userActions">
+              <td><input type="checkbox"></td>
+              <td>{{ action.dateAction | date: 'dd/MM/yyyy à HH:mm' }}</td>
+              <td>{{ action.typeAction }}</td>
+              <td>{{ action.details }}</td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+
+
+
+
+  </div>
+
+
+</div>
+
+
+
+<!-- Popup de confirmation pour la desactivation -->
+<div *ngIf="showDesactivDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir désactiver cet utilisateur ?</p>
+    <button class="btn2" (click)="desactiverUtilisateur()">Désactiver</button>
+    <button class="btn3" (click)="canceldesactivation()">Annuler</button>
+  </div>
+</div>
+<!-- Popup de confirmation pour la activation -->
+<div *ngIf="showactivationConfirmDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir activer cet utilisateur ?</p>
+    <button class="btn2" (click)="activerUser()">Activer</button>
+    <button class="btn3" (click)="cancelactivation()">Annuler</button>
+  </div>
+</div>

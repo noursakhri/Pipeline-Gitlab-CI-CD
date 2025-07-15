@@ -1,0 +1,379 @@
+<div class="container-fluid vh-100 d-flex">
+    <!-- Colonne de gauche (Sidebar) -->
+    <div class="left-column">
+        <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+    </div>
+
+    <!-- Colonne de droite (Scrollable Content) -->
+    <div class="right-column">
+        <!-- 1ere ligne-->
+        <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+            <!-- Carte avec border-radius et couleur personnalisée -->
+            <!-- Carte avec border-radius et couleur personnalisée -->
+            <div class="card rounded-card custom-bg-color text-white w-100">
+                <div class="card-body p-0">
+                    <div class="row align-items-center">
+                        <!-- Colonne à gauche avec le titre "Dashboard" -->
+                        <div class="col-6">
+                            <h2 class="mb-0">Créer un Contact</h2>
+                        </div>
+
+                        <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+                        <div class="col-6 d-flex justify-content-end align-items-center">
+                            <!-- Icône de notification -->
+                          <div class="notification-wrapper">
+                            <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                            <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+                          </div>
+
+                            <!-- Image de profil cliquable -->
+                            <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                                style="cursor: pointer;">
+
+                            <!-- Nom de l'admin cliquable -->
+                            <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{
+                                currentUser.nom}}
+                                {{currentUser.prenom}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="card p-3">
+            <div class="card-header">
+                <h5>Créer un Contact</h5>
+            </div>
+            <div class="card-body">
+                <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="code">Code de référence <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="code" formControlName="code" class="form-control" placeholder="code">
+                            <div *ngIf="contactForm.get('code')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('code')?.errors?.['required']">Le code est requis</small>
+                                <small *ngIf="contactForm.get('code')?.errors?.['minlength']">Le code doit avoir au
+                                    moins 2
+                                    caractères</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="libelle">Libellé de référence<span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="libelle" formControlName="libelle" class="form-control"
+                                placeholder="libellé">
+                            <div *ngIf="contactForm.get('libelle')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('libelle')?.errors?.['required']">Le libellé est
+                                    requis</small>
+                                <small *ngIf="contactForm.get('libelle')?.errors?.['minlength']">Le libellé doit avoir
+                                    au moins 2
+                                    caractères</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
+                            <input type="text" id="nom" formControlName="nom" class="form-control" placeholder="Nom">
+                            <div *ngIf="contactForm.get('nom')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                                <small *ngIf="contactForm.get('nom')?.errors?.['minlength']">Le nom doit avoir au moins
+                                    2
+                                    caractères</small>
+                                <small *ngIf="contactForm.get('nom')?.errors?.['pattern']">
+                                    Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes. Les
+                                    chiffres ne sont pas
+                                    autorisés.
+                                </small>
+
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="prenom" class="form-label">Prénom <span class="text-danger">*</span></label>
+                            <input type="text" id="prenom" formControlName="prenom" class="form-control"
+                                placeholder="Prénom">
+                            <div *ngIf="contactForm.get('prenom')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('prenom')?.errors?.['required']">Le prénom est
+                                    requis</small>
+                                <small *ngIf="contactForm.get('prenom')?.errors?.['minlength']">Le prénom doit avoir au
+                                    moins 2
+                                    caractères</small>
+                                <small *ngIf="contactForm.get('prenom')?.errors?.['pattern']">Le prénom ne doit contenir
+                                    que des
+                                    lettres, espaces, tirets ou apostrophes.</small>
+                                <small *ngIf="contactForm.get('prenom')?.errors?.['noNumbers']">Le prénom ne doit pas
+                                    contenir de
+                                    chiffres.</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="numerotelephone">Numéro de téléphone <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="numerotelephone" formControlName="numerotelephone"
+                                class="form-control" placeholder="Numéro de téléphone">
+
+                            <div *ngIf="contactForm.get('numerotelephone')?.invalid && submitted" class="text-danger">
+                                <!-- Si vide -->
+                                <small *ngIf="contactForm.get('numerotelephone')?.errors?.['required']">
+                                    Le numéro de téléphone est requis
+                                </small>
+                                <!-- Si mauvais format -->
+                                <small *ngIf="contactForm.get('numerotelephone')?.errors?.['pattern']">
+                                    Le format du numéro de téléphone est invalide
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="login_email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="text" id="login_email" formControlName="email" class="form-control"
+                                placeholder="Email" autocomplete="off">
+                            <div *ngIf="contactForm.get('email')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('email')?.errors?.['required']">L'email est requis</small>
+                                <small *ngIf="contactForm.get('email')?.errors?.['email']">Veuillez entrer un email
+                                    valide</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="siteweb">Site web</label>
+                            <input type="text" id="siteweb" formControlName="siteweb" class="form-control"
+                                placeholder="site web">
+                            <div *ngIf="contactForm.get('siteweb')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('siteweb')?.errors?.['minlength']">Le site web doit avoir
+                                    au moins 2
+                                    caractères</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="entreprise">Employeur <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="entreprise" formControlName="entreprise" class="form-control"
+                                placeholder="entreprise">
+                            <div *ngIf="contactForm.get('entreprise')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('entreprise')?.errors?.['required']">L'Employeur est
+                                    requis</small>
+                                <small *ngIf="contactForm.get('entreprise')?.errors?.['minlength']">L'Employeur doit
+                                    avoir au moins 2
+                                    caractères</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="positionEntreprise">Position dans l'entreprise <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="positionEntreprise" formControlName="positionEntreprise"
+                                class="form-control" placeholder="Position dans l'entreprise">
+                            <div *ngIf="contactForm.get('positionEntreprise')?.invalid && submitted"
+                                class="text-danger">
+                                <small *ngIf="contactForm.get('positionEntreprise')?.errors?.['required']">Position dans
+                                    l'entreprise
+                                    est requise</small>
+                                <small *ngIf="contactForm.get('positionEntreprise')?.errors?.['minlength']">Position
+                                    dans l'entreprise
+                                    doit avoir au moins 2 caractères</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="adresse">Adresse</label>
+                            <input type="text" id="adresse" formControlName="adresse" class="form-control"
+                                placeholder="adresse">
+                            <div *ngIf="contactForm.get('adresse')?.invalid && submitted" class="text-danger">
+                                <small *ngIf="contactForm.get('adresse')?.errors?.['minlength']">L'adresse doit avoir au
+                                    moins 2
+                                    caractères</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+        <!-- Ligne avec les boutons Créer et Annuler -->
+        <div class="row mt-4">
+            <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+                <!-- Bouton Annuler -->
+                <button type="button" class="btn cancel-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+                    routerLink="/contactlist">Annuler</button>
+
+                <!-- Bouton Sauvegarder -->
+                <button type="button" class="btn create-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+                    (click)="onSubmit()">sauvegarder</button>
+
+                <!-- Bouton Sauvegarder et ajouter un autre -->
+                <button type="button" class="btn create-btn col-12 col-md-3 mb-2 mb-md-0"
+                    (click)="saveAndAddAnother()">sauvegarder et ajouter un autre</button>
+            </div>
+        </div>
+
+
+    </div>
+
+
+
+    <div class="card p-3">
+      <div class="card-header">
+        <h5>Créer un Contact</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="code">Code <span class="text-danger">*</span></label>
+              <input type="text" id="code" formControlName="code" class="form-control" placeholder="code">
+              <div *ngIf="contactForm.get('code')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('code')?.errors?.['required']">Le code est requis</small>
+                <small *ngIf="contactForm.get('code')?.errors?.['minlength']">Le code doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="libelle">Libellé <span class="text-danger">*</span></label>
+              <input type="text" id="libelle" formControlName="libelle" class="form-control" placeholder="libellé">
+              <div *ngIf="contactForm.get('libelle')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('libelle')?.errors?.['required']">Le libellé est requis</small>
+                <small *ngIf="contactForm.get('libelle')?.errors?.['minlength']">Le libellé doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
+              <input type="text" id="nom" formControlName="nom" class="form-control" placeholder="Nom">
+              <div *ngIf="contactForm.get('nom')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                <small *ngIf="contactForm.get('nom')?.errors?.['minlength']">Le nom doit avoir au moins 2
+                  caractères</small>
+                <small *ngIf="contactForm.get('nom')?.errors?.['pattern']">
+                  Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes. Les chiffres ne sont pas
+                  autorisés.
+                </small>
+
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="prenom" class="form-label">Prénom <span class="text-danger">*</span></label>
+              <input type="text" id="prenom" formControlName="prenom" class="form-control" placeholder="Prénom">
+              <div *ngIf="contactForm.get('prenom')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('prenom')?.errors?.['required']">Le prénom est requis</small>
+                <small *ngIf="contactForm.get('prenom')?.errors?.['minlength']">Le prénom doit avoir au moins 2
+                  caractères</small>
+                <small *ngIf="contactForm.get('prenom')?.errors?.['pattern']">Le prénom ne doit contenir que des
+                  lettres, espaces, tirets ou apostrophes.</small>
+                <small *ngIf="contactForm.get('prenom')?.errors?.['noNumbers']">Le prénom ne doit pas contenir de
+                  chiffres.</small>
+              </div>
+
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="numerotelephone">Numéro de téléphone <span
+                  class="text-danger">*</span></label>
+              <input type="text" id="numerotelephone" formControlName="numerotelephone" class="form-control"
+                placeholder="Numéro de téléphone">
+
+              <div *ngIf="contactForm.get('numerotelephone')?.invalid && submitted" class="text-danger">
+                <!-- Si vide -->
+                <small *ngIf="contactForm.get('numerotelephone')?.errors?.['required']">
+                  Le numéro de téléphone est requis
+                </small>
+                <!-- Si mauvais format -->
+                <small *ngIf="contactForm.get('numerotelephone')?.errors?.['pattern']">
+                  Le format du numéro de téléphone est invalide
+                </small>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="login_email" class="form-label">Email <span class="text-danger">*</span></label>
+              <input type="text" id="login_email" formControlName="email" class="form-control" placeholder="Email"
+                autocomplete="off">
+              <div *ngIf="contactForm.get('email')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('email')?.errors?.['required']">L'email est requis</small>
+                <small *ngIf="contactForm.get('email')?.errors?.['email']">Veuillez entrer un email valide</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="siteweb">Site web</label>
+              <input type="text" id="siteweb" formControlName="siteweb" class="form-control" placeholder="site web">
+              <div *ngIf="contactForm.get('siteweb')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('siteweb')?.errors?.['minlength']">Le site web doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="entreprise">Entreprise <span class="text-danger">*</span></label>
+              <input type="text" id="entreprise" formControlName="entreprise" class="form-control"
+                placeholder="entreprise">
+              <div *ngIf="contactForm.get('entreprise')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('entreprise')?.errors?.['required']">L'entreprise est requise</small>
+                <small *ngIf="contactForm.get('entreprise')?.errors?.['minlength']">L'entreprise doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="positionEntreprise">Position dans l'entreprise <span
+                  class="text-danger">*</span></label>
+              <input type="text" id="positionEntreprise" formControlName="positionEntreprise" class="form-control"
+                placeholder="Position dans l'entreprise">
+              <div *ngIf="contactForm.get('positionEntreprise')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('positionEntreprise')?.errors?.['required']">Position dans l'entreprise
+                  est requise</small>
+                <small *ngIf="contactForm.get('positionEntreprise')?.errors?.['minlength']">Position dans l'entreprise
+                  doit avoir au moins 2 caractères</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adresse">Adresse</label>
+              <input type="text" id="adresse" formControlName="adresse" class="form-control" placeholder="adresse">
+              <div *ngIf="contactForm.get('adresse')?.invalid && submitted" class="text-danger">
+                <small *ngIf="contactForm.get('adresse')?.errors?.['minlength']">L'adresse doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+          </div>
+
+      </div>
+    <!-- Ligne avec les boutons Créer et Annuler -->
+    <div class="row mt-4">
+      <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+        <!-- Bouton Annuler -->
+        <button type="button" class="btn cancel-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+          routerLink="/contactlist">Annuler</button>
+
+        <!-- Bouton Sauvegarder -->
+        <button type="button" class="btn create-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+          (click)="onSubmit()">sauvegarder</button>
+
+        <!-- Bouton Sauvegarder et ajouter un autre -->
+        <button type="button" class="btn create-btn col-12 col-md-3 mb-2 mb-md-0"
+          (click)="saveAndAddAnother()">sauvegarder et ajouter un autre</button>
+      </div>
+    </div>
+
+
+
+

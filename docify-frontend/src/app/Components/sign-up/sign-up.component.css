@@ -1,0 +1,207 @@
+.left-column {
+  background-color: #0d47a1 !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.left-column::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 25%;
+  height: 100%;
+  background: white;
+  border-radius: 70% 0 0 70% / 20% 5% 5% 20%;
+}
+
+.hero-text {
+  color: white;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+  .hero-text {
+    font-size: 1.8rem;
+  }
+}
+
+.bg-primary-custom, .bg-primary {
+  background-color: #0d47a1;
+}
+
+.text-responsive {
+  font-size: calc(1rem + 1vw);
+}
+
+.img-responsive {
+  max-width: 60%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-height: 600px) {
+  .text-responsive {
+    font-size: 1rem;
+  }
+  .img-responsive {
+    max-width: 50%;
+  }
+}
+
+.right-section {
+  border-radius: 80px 0 0 80px;
+  background-color: white;
+}
+
+@media (max-width: 768px) {
+  .right-section {
+    border-radius: 40px 40px 0 0;
+    margin-top: -40px;
+  }
+}
+
+@media (max-height: 800px) {
+  .form-label, .custom-input, .btn-primary, .h3 {
+    font-size: 0.8rem;
+  }
+  .custom-input {
+    padding: 4px;
+    height: 30px;
+  }
+  .btn-primary {
+    padding: 6px;
+    height: 35px;
+  }
+  .h3 {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-height: 600px) {
+  .form-label, .custom-input, .btn-primary, .h3 {
+    font-size: 0.7rem;
+  }
+  .custom-input {
+    padding: 3px;
+    height: 25px;
+  }
+  #togglePassword {
+    padding: 2px 5px;
+    height: 25px;
+    font-size: 0.8rem;
+  }
+  #togglePassword i {
+    font-size: 0.9rem;
+  }
+  .btn-primary {
+    padding: 5px;
+    height: 30px;
+  }
+  .h3 {
+    font-size: 1rem;
+  }
+}
+
+@media (max-height: 400px) {
+  .form-label, .custom-input, .btn-primary, .h3 {
+    font-size: 0.6rem;
+  }
+  .custom-input {
+    padding: 2px;
+    height: 20px;
+  }
+  .btn-primary {
+    padding: 4px;
+    height: 25px;
+  }
+  .h3 {
+    font-size: 0.9rem;
+  }
+}
+
+.custom-input {
+  background-color: white !important;
+}
+
+.btn-primary {
+  background-color: #0d47a1;
+  border-color: #0d47a1;
+}
+
+.btn-primary:hover {
+  background-color: #0a3780;
+  border-color: #0a3780;
+}
+
+.text-primary {
+  color: #0d47a1 !important;
+}
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Assure que le popup est au-dessus de tout */
+}
+
+.popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  max-width: 400px;
+  width: 80%; /* Largeur flexible pour rendre le popup responsive */
+}
+
+.popup-content button {
+  margin: 10px;
+}
+.btn2 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: #0b3c87;
+  border: 2px solid #0b3c87;
+  color: white;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+.btn2:disabled {
+  background-color: #797979;
+  border-color: #797979;
+  cursor: not-allowed;
+  opacity: 0.8; /* Facultatif : pour un effet visuel de désactivation */
+}
+
+
+
+/* Bouton annuler */
+.btn3 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #797979;
+  color: #797979;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+
+.btn3:hover {
+  background-color: #797979;
+  color: white;
+  transform: translateY(-2px);
+}
+button:disabled {
+  background-color: #B2B2B2;
+  border-color: #B2B2B2;
+  cursor: not-allowed;
+}

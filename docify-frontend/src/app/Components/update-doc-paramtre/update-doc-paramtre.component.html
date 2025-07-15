@@ -1,0 +1,172 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Modifier Paramétrage du document</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()" style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" (click)="goToProfile()" style="cursor: pointer;">
+                {{ currentUser.nom }} {{ currentUser.prenom }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+
+    <!-- Formulaire de modification d'utilisateur -->
+    <div class="card p-3">
+      <div class="card-header">
+        <h5>Modifier Paramétrage du document</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="documentForm">
+          <div *ngIf="documentForm">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="nom" class="form-label fw-medium">Nom</label>
+                <input type="text" id="nom" formControlName="nom" class="form-control" placeholder="Nom">
+                <div *ngIf="documentForm.get('nom')?.invalid && showValidationErrors" class="text-danger">
+                  <small *ngIf="documentForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                  <small *ngIf="documentForm.get('nom')?.errors?.['minlength']">Le nom doit avoir au moins 2 caractères</small>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="typeDocument" class="form-label fw-medium">Type<span class="text-danger">*</span></label>
+
+                <select class="form-select" id="typeDocument"
+                        [(ngModel)]="selectedType"
+                        (ngModelChange)="onTypeChange($event)"
+                        [ngModelOptions]="{standalone: true}"
+                        required>
+                  <option [ngValue]="null" disabled>Sélectionnez un type</option>
+                  <option *ngFor="let type of documentTypes" [ngValue]="type">{{type.libelle}}</option>
+                </select>
+
+                <div *ngIf="showOtherTypeInput" class="mt-2">
+                  <input type="text" class="form-control"
+                         [(ngModel)]="otherType"
+                         (ngModelChange)="documentForm.patchValue({typeDocument: otherType})"
+                         [ngModelOptions]="{standalone: true}"
+                         placeholder="Précisez le type de document">
+                </div>
+
+                <div *ngIf="showValidationErrors && !documentForm.get('typeDocument')?.value" class="text-danger">
+                  <small>Le type est requis</small>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Formats<span class="text-danger">*</span></label>
+                <p-multiSelect
+                  [options]="formats"
+                  formControlName="format"
+                  optionLabel="name"
+                  optionValue="value"
+                  placeholder="Choisir les formats"
+                  display="chip"
+                  class="w-100">
+                </p-multiSelect>
+
+                <div *ngIf="documentForm.get('format')?.invalid && showValidationErrors" class="text-danger mt-1">
+                  <small *ngIf="documentForm.get('format')?.errors?.['required']">Veuillez choisir au moins un format</small>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label class="form-label fw-medium" for="description">Description<span class="text-danger">*</span></label>
+                <textarea
+                  id="description"
+                  formControlName="description"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Description du document">
+          </textarea>
+                <div *ngIf="documentForm.get('description')?.invalid && showValidationErrors" class="text-danger">
+                  <small *ngIf="documentForm.get('description')?.errors?.['required']">La description est requise</small>
+                  <small *ngIf="documentForm.get('description')?.errors?.['minlength']">La description doit avoir au moins 10 caractères</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Ligne avec les boutons Créer et Annuler -->
+    <div class="row mt-4">
+      <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+        <!-- Bouton Annuler -->
+        <button type="button" class="btn cancel-btn col-12 col-md-3 me-2 mb-2 mb-md-0" routerLink="/documentsparametres">Annuler</button>
+
+        <!-- Bouton Créer -->
+        <button
+          type="button"
+          class="btn create-btn col-12 col-md-3 mb-2 mb-md-0"
+          (click)="showmodifPopup()">
+          Modifier
+        </button>
+      </div>
+
+    </div>
+
+
+
+
+
+  </div>
+</div>
+
+<!-- Modal sans titre, centré -->
+<div id="successModal" #successModal class="modal fade" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+        <p>Votre utilisateur a été créé avec succès !</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Popup de modification -->
+<div *ngIf="showConfirmDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir modifier le paramétrage du document ?</p>
+    <button class="btn2" (click)="onSubmit()">modifier</button>
+    <button class="btn3" (click)="cancelmodifier()">Annuler</button>
+  </div>
+</div>
+

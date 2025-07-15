@@ -1,0 +1,224 @@
+<div class="container-fluid main-container">
+  <!-- Loading spinner -->
+  <div *ngIf="isLoading" class="d-flex justify-content-center align-items-center" style="height: 400px;">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Error message -->
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    {{ error }}
+    <button class="btn btn-primary ms-3" (click)="goBack()">Retour à la liste</button>
+  </div>
+
+  <!-- Document content -->
+  <div *ngIf="!isLoading && !error && document" class="row g-2 content-row">
+    <!-- Première colonne (9/12) - Document viewer -->
+    <div class="col-md-9">
+      <div class="doc-viewer-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <button class="btn btn-outline-secondary" (click)="goBack()">
+            <i class="fas fa-arrow-left"></i> Retour
+          </button>
+          <h4 class="mb-0">{{ document.fileName }}</h4>
+          <button class="btn btn-primary" (click)="downloadDocument()">
+            <i class="fas fa-download"></i> Télécharger
+          </button>
+        </div>
+
+        <!-- Indicateur du mode de visualisation actuel -->
+        <div class="alert alert-info mb-3" *ngIf="viewerType !== 'download'">
+          <small>
+            <i class="fas fa-info-circle"></i>
+            <strong>{{ getDocumentTypeDisplay() }}</strong> -
+            Mode d'affichage :
+            <strong *ngIf="currentViewerMode === 'ngx-doc-viewer'">Viewer intégré</strong>
+            <strong *ngIf="currentViewerMode === 'direct-link'">Affichage direct</strong>
+          </small>
+        </div>
+
+        <!-- Avertissement pour les documents Office -->
+        <div class="alert alert-warning mb-3" *ngIf="isOfficeDocument() && !showViewerError">
+          <i class="fas fa-exclamation-triangle"></i>
+          <strong>Document Office détecté :</strong>
+          Pour une meilleure expérience, nous recommandons de télécharger ce fichier et de l'ouvrir avec l'application
+          appropriée (Word, Excel, PowerPoint).
+        </div>
+
+        <!-- Viewer natif pour PDFs et documents supportés -->
+        <div class="doc-viewer-wrapper" *ngIf="viewerType === 'native'">
+          <ngx-doc-viewer [url]="documentUrl" [viewer]="getDocumentViewer()" style="width: 100%; height: 600px;"
+            (error)="onViewerError()">
+          </ngx-doc-viewer>
+        </div>
+
+        <!-- Viewer iframe pour affichage direct -->
+        <div class="doc-viewer-wrapper" *ngIf="viewerType === 'iframe' && safeUrl">
+          <!-- Pour les images -->
+          <div *ngIf="isImageDocument()" class="text-center p-3" style="background-color: #f8f9fa;">
+            <img [src]="documentUrl" [alt]="document.fileName"
+              style="max-width: 100%; max-height: 600px; border: 1px solid #ddd; border-radius: 4px;"
+              (error)="onViewerError()">
+          </div>
+
+          <!-- Pour les documents Office et autres -->
+          <div *ngIf="!isImageDocument()" class="position-relative">
+            <iframe [src]="safeUrl" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 4px;"
+              (error)="onViewerError()">
+            </iframe>
+
+            <!-- Overlay pour les documents Office -->
+            <div *ngIf="isOfficeDocument()"
+              class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+              style="background-color: rgba(255,255,255,0.9); pointer-events: none;">
+              <div class="text-center">
+                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                <h5>Aperçu limité</h5>
+                <p class="text-muted">Téléchargez le fichier pour une visualisation complète</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message d'erreur avec options de fallback -->
+        <div *ngIf="showViewerError" class="alert alert-danger mt-3">
+          <h5><i class="fas fa-exclamation-triangle"></i> Impossible d'afficher le document</h5>
+          <p>Le document ne peut pas être affiché dans le navigateur.</p>
+
+          <!-- Conseils spécifiques selon le type de document -->
+          <div class="mb-3">
+            <small class="text-muted">
+              <strong>Conseil :</strong> {{ getViewerAdvice() }}
+            </small>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-primary" (click)="downloadDocument()">
+              <i class="fas fa-download"></i> Télécharger le document
+            </button>
+          </div>
+        </div>
+
+        <!-- Option de téléchargement direct -->
+        <div class="doc-viewer-wrapper text-center" *ngIf="viewerType === 'download'">
+          <div class="alert alert-info">
+            <h5><i class="fas fa-file-download"></i> Téléchargement recommandé</h5>
+            <p>Ce type de fichier ({{ getDocumentTypeDisplay() }}) est mieux visualisé avec son application native.</p>
+            <p><small>{{ getViewerAdvice() }}</small></p>
+            <button class="btn btn-primary btn-lg" (click)="downloadDocument()">
+              <i class="fas fa-download"></i> Télécharger {{ document.fileName }}
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION "OPTIONS D'AFFICHAGE" SUPPRIMÉE -->
+
+      </div>
+    </div>
+
+    <!-- Deuxième colonne (3/12) - Document details -->
+    <div class="col-md-3 details-column">
+      <div class="row h-100">
+        <!-- Première carte - Informations du document -->
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+
+              <!-- Type de document -->
+              <div class="mb-2 text-center">
+                <strong>Type de document :</strong>
+                <p class="mb-0">{{ getDocumentType() }}</p>
+              </div>
+              <hr class="my-1">
+
+              <!-- Statut -->
+              <div class="mb-2 text-center">
+                <strong>Statut :</strong>
+                <p class="mb-0" [ngClass]="getStatusClass(document.documentStatus)">
+                  {{ getStatusLabel(document.documentStatus) }}
+                </p>
+              </div>
+              <hr class="my-1">
+
+              <!-- Date de validation -->
+              <div class="mb-2 text-center">
+                <strong>Date de validation :</strong>
+                <p class="mb-0">
+                  {{ document.datevalidation ? (document.datevalidation | date:'dd/MM/yyyy') : 'Non validé' }}
+                </p>
+              </div>
+              <hr class="my-1">
+
+              <!-- Date de soumission -->
+              <div class="mb-2 text-center">
+                <strong>Date de soumission :</strong>
+                <p class="mb-0">
+                  {{ document.dateUpload | date:'dd/MM/yyyy à HH:mm' }}
+                </p>
+              </div>
+              <hr class="my-1">
+
+              <!-- Taille du fichier -->
+              <div class="mb-2 text-center">
+                <strong>Taille :</strong>
+                <p class="mb-0">{{ document.fileSize }}</p>
+              </div>
+              <hr class="my-1">
+
+              <!-- Format -->
+              <div class="mb-2 text-center">
+                <strong>Format :</strong>
+                <p class="mb-0">{{ document.format }}</p>
+              </div>
+
+              <!-- Contact soumetteur -->
+              <div class="mb-2 text-center" *ngIf="document.contact">
+                <strong>Soumis par :</strong>
+                <p class="mb-0">{{ document.contact.nom }} {{ document.contact.prenom }}</p>
+              </div>
+
+              <!-- Workflow associé -->
+              <div class="mb-2 text-center" *ngIf="document.workflow">
+                <strong>Workflow :</strong>
+                <p class="mb-0">{{ document.workflow.nom }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deuxième carte - Commentaire/Note -->
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-comment"></i> Commentaire
+              </h6>
+              <p class="card-text">
+                {{ document.note || 'Aucun commentaire disponible pour ce document.' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Troisième carte - Historique (si document remplacé) -->
+        <div class="col-12" *ngIf="document.remplacePar">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-history"></i> Historique
+              </h6>
+              <p class="card-text">
+                Ce document a été remplacé.
+                <br>
+                <small class="text-muted">
+                  Date de suppression: {{ document.dateSuppression | date:'dd/MM/yyyy à HH:mm' }}
+                </small>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

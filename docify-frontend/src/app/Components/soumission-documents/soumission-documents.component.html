@@ -1,0 +1,293 @@
+<!-- soumission-documents.component.html -->
+<div class="container-fluid" style="background-color: #f2f2f2; min-height: 100vh;">
+  <!-- Message d'erreur pour token invalide -->
+  <div *ngIf="tokenInvalid" class="token-invalid-container">
+    <div class="token-invalid-content">
+      <h2 class="text-danger">Lien de soumission invalide</h2>
+      <p>Le lien que vous avez utilisé est invalide ou a expiré.</p>
+      <p>Veuillez contacter l'administrateur pour obtenir un nouveau lien.</p>
+    </div>
+  </div>
+
+  <!-- Contenu principal (affiché uniquement si le token est valide) -->
+  <div *ngIf="!tokenInvalid">
+    <!-- Première ligne avec logo et calendrier -->
+    <div class="row align-items-center custom-row pt-0">
+      <!-- Logo -->
+      <div class="col-md-6 text-center text-md-start">
+        <img src="/assets/logo.png" alt="Logo" class="img-fluid logo">
+      </div>
+
+      <!-- Carte de couleur -->
+      <div class="col-md-6 d-flex justify-content-md-end justify-content-center">
+        <div class="card card-custom">
+          <div class="card-body card-body-custom text-center">
+            <!-- Première ligne : Texte EXP DATE centré avec cercles et lignes verticales -->
+            <div class="exp-date-container position-relative">
+              <div class="vertical-line left-line"></div>
+              <span class="circle"></span>
+              <h6 class="exp-date-text">EXP DATE</h6>
+              <span class="circle"></span>
+              <div class="vertical-line right-line"></div>
+            </div>
+
+            <!-- Deuxième ligne : Carte blanche avec date et heure séparées -->
+            <div class="card date-card mt-1">
+              <div class="card-body">
+                <div class="row">
+                  <!-- Colonne pour la Date -->
+                  <div class="col-7 text-end">
+                    <p class="mb-0 fw-bold">11/07/2000</p>
+                  </div>
+
+                  <!-- Colonne pour l'Heure avec séparateur -->
+                  <div class="col-5 text-start border-start-white">
+                    <p class="mb-0 fw-bold">10h30</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nouvelle ligne avec titre et image -->
+    <div class="row align-items-center mx-3" style="margin-top: 30px;">
+      <!-- Colonne gauche avec le texte -->
+      <div class="col-md-8">
+        <h3 style="color: #0d47a1; font-weight: bold;">{{ currentWorkflow?.nom || 'Soumission de documents' }}</h3>
+        <p style="text-decoration: underline;">Bienvenue sur la page de soumission</p>
+        <p style="font-size: small; color: #989898;"><strong>
+            Bienvenue sur la page de téléchargement de fichiers. Afin de compléter votre processus avec succès,
+            veuillez</strong></p>
+        <p style="font-size: small; color: #989898;"><strong>soumettre les documents requis avant la date limite
+            affichée dans votre calendrier.</strong></p>
+
+        <p style="font-size: small; color: #989898;"><i class="fa fa-clock" aria-hidden="true"></i>Délai imparti : À
+          réception de votre email, le délai démarre. Téléversez vos fichiers à temps."</p>
+        <p style="font-size: small; color: #989898;"><i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+          Attention : Après expiration du délai, la soumission sera impossible. Finalisez votre téléversement à temps.
+        </p>
+        <p style="font-size: small; color: #14BA6D; margin-left: 80px">
+          Téléversez vos fichiers maintenant pour finaliser votre processus en toute sérénité !
+        </p>
+      </div>
+      <!-- Colonne droite avec l'image -->
+      <div class="col-md-4 text-center">
+        <img src="/assets/livre.png" alt="Livre" class="img-fluid" style="max-height: 300px;">
+      </div>
+    </div>
+
+    <hr class="row my-5 mx-5" style="border: 0; border-top: 3px solid #d3d3d3;">
+
+    <!-- Messages d'alerte -->
+    <div *ngIf="errorMessage" class="alert alert-danger mx-3">
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success mx-3">
+      {{ successMessage }}
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div *ngIf="isLoading" class="text-center my-3">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+
+    <div class="row my-4 mx-3">
+      <p style="font-size: small; color: #989898; ">
+        Une fois votre fichier téléchargé, Le statut du document passera à "Complété" une fois l'envoi réussi. Le bouton
+        de suppression et d'enregistrement sera alors activé.
+      </p>
+      <p style="font-size: small; color: #989898; ">📌 Note : La taille du fichier ne doit pas dépasser 50 Mo.</p>
+      <div class="progress-wrapper w-100">
+        <div class="progress" style="height: 8px;">
+          <div class="progress-bar bg-primary" role="progressbar" [style.width.%]="currentWorkflow?.progres || 0"
+            [attr.aria-valuenow]="currentWorkflow?.progres || 0" aria-valuemin="0" aria-valuemax="100">
+          </div>
+        </div>
+        <div class="progress-badge" [style.left.%]="currentWorkflow?.progres || 0">
+          <span class="badge">{{currentWorkflow?.progres || 0}}% términé</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mx-4 align-items-center" style="margin-bottom: 15px; ">
+      <!-- Colonne de gauche -->
+      <div class="col-auto">
+        <h5 class="mb-0" style="font-weight: bold;">Pièces jointes*</h5>
+      </div>
+
+      <!-- Colonne de droite -->
+      <div class="col text-end">
+        <p class="mb-0" style="color: #0d47a1;">5 jours restants</p>
+      </div>
+    </div>
+
+    <div class="row mx-3" *ngFor="let doc of documents">
+      <div class="col-md-12">
+        <div class="card p-3 mb-3 shadow-sm">
+          <h5>{{ doc.typeDocument }}</h5>
+
+          <!-- Conteneur des actions sous forme de colonnes Bootstrap -->
+          <div class="row align-items-center">
+            <!-- Colonne image format -->
+            <div class="col-md-2 d-flex align-items-center">
+              <!-- Affiche les 2 premiers formats -->
+              <ng-container *ngFor="let fmt of doc.format.slice(0, 2); let i = index">
+                <img *ngIf="fmt === 'pdf'" src="/assets/pdf.png" alt="PDF" width="17" class="me-2">
+                <img *ngIf="fmt === 'jpeg'" src="/assets/jpeg.png" alt="JPEG" width="17" class="me-2">
+                <img *ngIf="fmt === 'docx'" src="/assets/doc.png" alt="DOC" width="17" class="me-2">
+                <img *ngIf="fmt === 'png'" src="/assets/png.png" alt="PNG" width="17" class="me-2">
+                <img *ngIf="fmt === 'excel'" src="/assets/excel.png" alt="Excel" width="17" class="me-2">
+              </ng-container>
+
+              <!-- Affiche les 3 points s'il y a plus de 2 formats -->
+              <span *ngIf="doc.format.length > 2" class="more-formats ms-1" (click)="toggleFormatsPopup(doc, $event)"
+                style="cursor: pointer;">⋮
+              </span>
+            </div>
+
+            <!-- Bouton Importer / Changer fichier -->
+            <div class="col-md-3 d-flex">
+              <input type="file" (change)="onFileSelected($event, doc)" class="d-none" #fileInput>
+              <button class="btn btn-primary responsive-btn" (click)="fileInput.click()" [disabled]="isLoading">
+                {{ doc.uploaded ? 'Changer fichier' : 'Importer fichier' }}
+              </button>
+            </div>
+
+            <!-- Nom du fichier -->
+            <div class="col-md-3 text-muted">
+              <span *ngIf="!doc.uploaded" style="text-decoration: underline;">
+                {{ doc.selectedFileName || 'File name' }}
+              </span>
+              <span *ngIf="doc.uploaded" [ngClass]="{ 'file-uploaded': doc.uploaded }"
+                style="text-decoration: underline;">
+                {{ doc.selectedFileName }}
+              </span>
+            </div>
+
+            <!-- Statut "Complété" avec icône -->
+            <div class="col-md-2">
+              <span [ngClass]="{'text-dark': true, 'text-muted': !doc.uploaded}">
+                <i class="fas fa-check-circle" [ngClass]="doc.uploaded ? 'custom-green' : 'text-muted'"></i>
+                Complété <span *ngIf="doc.uploaded">- {{doc.fileSize}}</span>
+              </span>
+            </div>
+
+            <!-- Icônes Supprimer & Télécharger -->
+            <div class="col-md-2 d-flex justify-content-end">
+              <i class="fas fa-trash me-3" [ngClass]="{
+                  'text-muted': !doc.uploaded,
+                  'text-primary': doc.uploaded
+                }" (click)="showSuppPopup(doc)" title="Supprimer">
+              </i>
+              <i class="fas fa-download" [ngClass]="{
+                  'text-muted': !doc.uploaded,
+                  'text-primary': doc.uploaded
+                }" (click)="downloadFile(doc)" title="Télécharger">
+              </i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="mx-4" style="font-weight: bold; margin-top: 30px;">Ajouter une note</h5>
+    <div class="row mx-3">
+      <div class="col-md-12">
+        <div class="card p-3 mb-3 shadow-sm">
+          <textarea class="form-control"
+            placeholder="Si vous avez une note, n'hésitez pas de l'écrire avant d'enregistrer..."
+            style="min-height: 115px; border: none; resize: none;" [(ngModel)]="note">
+          </textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mx-4">
+      <!-- Bouton Quitter -->
+      <button class="btn responsive-btn" (click)="quitter()">Quitter</button>
+
+      <!-- Bouton Enregistrer -->
+      <button class="btn responsive-btn2" (click)="showEnvoiPopup()" [disabled]="isLoading || !allDocumentsUploaded">
+        Enregistrer
+      </button>
+    </div>
+
+    <!-- Espace sous les boutons -->
+    <div style="height: 20px; background-color: #f2f2f2;"></div>
+  </div>
+</div>
+
+<!-- Popup de confirmation pour l'envoi -->
+<div *ngIf="EnvoiDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p> Vos fichiers sont téléchargés avec succès </p>
+    <p><strong>Êtes-vous sûr de vouloir envoyer ces documents ?</strong></p>
+
+    <button class="btn2" (click)="Envoi()" [disabled]="isLoading">
+      <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+      Envoyer
+    </button>
+    <button class="btn3" (click)="cancelEnvoi()" [disabled]="isLoading">Annuler</button>
+  </div>
+</div>
+
+<!-- Popup de suppression -->
+<div *ngIf="showSuppConfirmDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir supprimer ce document ?</p>
+    <button class="btn2" (click)="deleteDocument()" [disabled]="isLoading">
+      <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+      Supprimer
+    </button>
+    <button class="btn3" (click)="cancelDelete()" [disabled]="isLoading">Annuler</button>
+  </div>
+</div>
+
+<!-- Popup pour format non supporté -->
+<div *ngIf="showUnsupportedFormatDialog" class="popup-overlay">
+  <div class="popup-content">
+    <h5>Format non supporté pour ce document.</h5>
+    <p>Formats acceptés: {{unsupportedFormatDoc?.format.join(', ')}}</p>
+
+    <button class="btn2" (click)="retryFileUpload(unsupportedFormatDoc)">Essayer à nouveau</button>
+    <button class="btn3" (click)="closeUnsupportedFormatDialog()">Fermer</button>
+  </div>
+</div>
+
+<!-- Popup pour fichier trop volumineux -->
+<div *ngIf="showFileTooLargeDialog" class="popup-overlay">
+  <div class="popup-content">
+    <h5>Fichier trop volumineux</h5>
+    <p>La taille maximale autorisée est de {{ maxFileSizeMB }} Mo.</p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <button class="btn2" (click)="retryFileUploadLarge()">
+        Essayer à nouveau
+      </button>
+      <button class="btn3" (click)="closeFileTooLargeDialog()">
+        Fermer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup pour formats -->
+<div *ngIf="showAllFormats" class="formats-popup-backdrop" (click)="closeFormatsPopup($event)">
+  <div class="formats-popup-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeFormatsPopup($event)">&times;</button>
+    <div class="formats-container">
+      <div *ngFor="let fmt of selectedDocForFormats?.format" class="format-item">
+        <img *ngIf="fmt === 'pdf'" src="/assets/pdf.png" alt="PDF" width="25">
+        <img *ngIf="fmt === 'jpeg'" src="/assets/jpeg.png" alt="JPEG" width="25">
+        <img *ngIf="fmt === 'doc'" src="/assets/doc.png" alt="DOC" width="25">
+        <img *ngIf="fmt === 'png'" src="/assets/png.png" alt="PNG" width="25">
+        <img *ngIf="fmt === 'excel'" src="/assets/excel.png" alt="Excel" width="25">
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,350 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+.container-fluid {
+  background-color: #f2f2f2;
+  min-height: 100vh;
+  /* Minimum height 100% of the viewport height */
+  height: 100%;
+  /* Ensure the container takes full height */
+}
+
+.custom-row {
+  background-color: #0d47a1;
+  color: white;
+  max-height: 100px;
+  /* Ajuste selon ton besoin */
+
+
+}
+
+@media (max-width: 768px) {
+  .custom-row {
+    max-height: 300px;
+    /* Hauteur de 120px sur les grands écrans */
+    padding-bottom: 15px;
+
+  }
+}
+
+
+/* Add these styles to your existing CSS */
+.progress-wrapper {
+  position: relative;
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+.progress-bar {
+  background-color: #0d47a1 !important;
+  /* Bleu foncé */
+}
+
+.progress-badge {
+  position: absolute;
+  bottom: 28px;
+  transform: translateX(-50%);
+}
+
+.progress-badge .badge {
+  font-size: 0.75rem;
+  padding: 0.35em 0.65em;
+  background-color: #0d47a1 !important;
+  /* Même bleu foncé pour le badge */
+  color: white;
+}
+
+.responsive-btn {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #0d47a1;
+  color: #0d47a1;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+}
+
+/* Effet au survol (hover) */
+.responsive-btn:hover {
+  background-color: #0d47a1;
+  /* Fond bleu */
+  color: white;
+  /* Texte en blanc */
+  transform: translateY(-2px);
+  /* Légère élévation du bouton */
+}
+
+.responsive-btn2 {
+  background-color: #0d47a1;
+  border-color: #0d47a1;
+  color: white;
+}
+
+/* Applique une couleur de fond gris très clair pour les champs de texte désactivés */
+input:disabled {
+  background-color: #f5f5f5;
+  /* Gris très clair */
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  /* Assure que le popup est au-dessus de tout */
+}
+
+.popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  max-width: 400px;
+  width: 80%;
+  /* Largeur flexible pour rendre le popup responsive */
+}
+
+.popup-content button {
+  margin: 10px;
+}
+
+/* Bouton principal */
+.btn2 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: #0b3c87;
+  border: 2px solid #0b3c87;
+  color: white;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+
+/* Bouton annuler */
+.btn3 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #797979;
+  color: #797979;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+
+.btn3:hover {
+  background-color: #797979;
+  color: white;
+  transform: translateY(-2px);
+}
+
+
+
+
+/* Limite la taille du logo */
+.logo {
+  max-height: 120px;
+  /* Ajuste la hauteur du logo */
+}
+
+
+
+
+
+
+
+/* Style de la carte principale */
+.card-custom {
+  background-color: white;
+  border: none;
+  border-radius: 8px;
+  width: 220px;
+  /* Ajuste la largeur si nécessaire */
+  max-height: 100px;
+  /* Limite la hauteur de la carte */
+
+}
+
+
+/* Style du corps de la carte principale */
+.card-body-custom {
+  padding: 3px;
+  /* Réduit le padding pour limiter la hauteur */
+}
+
+/* Style de la carte blanche pour la date et l'heure */
+.date-card {
+  background-color: #0d47a1;
+  color: white;
+  border-radius: 5px;
+  text-align: center;
+  max-height: 41px;
+  /* Limite la hauteur de la carte de date */
+}
+
+
+
+/* Réduction de la taille de la police pour la date et l'heure */
+.date-card p {
+  font-size: 14px;
+  /* Réduit la taille du texte de la date et de l'heure */
+}
+
+/* Gestion du texte en gras */
+.fw-bold {
+  font-weight: bold;
+}
+
+.border-start-white {
+  border-left: 2px solid white;
+  /* Ajuste l'épaisseur et la couleur selon ton design */
+  padding-left: 10px;
+  /* Ajoute un petit espace pour ne pas coller au texte */
+}
+
+/* Styles pour les lignes verticales */
+.vertical-line {
+  position: absolute;
+  width: 7px;
+  background-color: #0d47a1;
+  height: 23px;
+  /* Hauteur des lignes */
+  top: -17px;
+  /* Position au-dessus des cercles */
+}
+
+.left-line {
+  left: 0;
+  margin-left: 25px;
+  /* Ajustement pour aligner avec le centre du cercle */
+}
+
+.right-line {
+  right: 0;
+  margin-right: 24.5px;
+  /* Ajustement pour aligner avec le centre du cercle */
+}
+
+.exp-date-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  /* Nécessaire pour le positionnement absolu des lignes */
+  padding-top: 0px;
+  /* Espace pour les lignes verticales */
+}
+
+.exp-date-text {
+  color: #0d47a1;
+  font-weight: bold;
+  display: inline-block;
+  margin: 0 35px;
+  /* Ajoute un espace de 12px de chaque côté */
+}
+
+/* Styles des cercles */
+.circle {
+  width: 14px;
+  /* Un peu plus grand pour équilibrer l'épaisseur */
+  height: 14px;
+  border: 4px solid #0d47a1;
+  /* Bordure beaucoup plus épaisse */
+  border-radius: 50%;
+  /* Rend le cercle parfait */
+  display: inline-block;
+}
+
+/* Avant l'importation */
+.text-muted {
+  color: #AAABAB !important;
+}
+
+/* Après l'importation */
+.text-primary {
+  color: #0d47a1 !important;
+}
+
+.custom-green {
+  color: #00FF7F;
+}
+
+.file-uploaded {
+  color: #0d47a1;
+  /* Bleu foncé */
+  font-weight: bold;
+  /* Texte en gras */
+}
+
+
+/* Styles pour le popup horizontal */
+.formats-popup-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.formats-popup-content {
+  background-color: white;
+  padding: 15px 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  max-width: 90%;
+}
+
+.close-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #666;
+  padding: 5px;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+.formats-container {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  padding: 10px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.format-item {
+  flex: 0 0 auto;
+}
+
+.more-formats {
+  cursor: pointer;
+}
+
+/* Style du placeholder */
+textarea::placeholder {
+  color: #AAABAB;
+}

@@ -1,0 +1,39 @@
+<div class="notification-container card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center p-3">
+    <h5 class="mb-0 d-flex align-items-center">Notifications</h5>
+    <button class="btn btn-link p-0 text-dark" (click)="toggleCollapse()">
+      <i class="bi" [ngClass]="isCollapsed ? 'bi-chevron-down' : 'bi-chevron-up'"></i>
+    </button>
+  </div>
+
+  <div [ngClass]="{ 'collapse': isCollapsed }">
+    <div class="card-body p-0">
+      <div class="notification-list">
+        <ng-container *ngFor="let dateKey of getSortedDateKeys()">
+          <div class="notification-group">
+            <div class="notification-date p-2 ps-3 bg-light">
+              <strong>{{ dateKey }}</strong>
+            </div>
+
+            <div class="notification-item p-3 border-bottom d-flex"
+                 *ngFor="let notification of groupedNotifications[dateKey]"
+                 [ngClass]="{ 'unread': !notification.isread }"
+                 (click)="markAsRead(notification)">
+              <div class="notification-indicator me-3">
+                <span class="notification-dot" [ngClass]="notification.isread ? 'bg-secondary' : 'bg-danger'"></span>
+              </div>
+              <div class="notification-content">
+                <div class="notification-title text-primary">{{ notification.title }} :</div>
+                <div class="notification-description text-muted">{{ notification.description }}</div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <div class="p-3 text-center text-muted" *ngIf="notifications.length === 0">
+          Aucune notification
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

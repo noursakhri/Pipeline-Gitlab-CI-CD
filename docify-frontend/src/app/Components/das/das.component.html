@@ -1,0 +1,370 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+
+    <!-- 1ere ligne-->
+    <div class="row align-items-center " style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Dashboard</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p *ngIf="currentUser" class="mb-0" (click)="goToProfile()" style="cursor: pointer;">
+                {{ currentUser.nom }} {{ currentUser.prenom }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <div class="row g-1 g-sm-2 ">
+      <!-- Users Card -->
+      <div class="col-3">
+        <div class="card h-100 card-custom">
+          <div class="card-body d-flex flex-column flex-sm-row align-items-center p-1 p-sm-2">
+            <div class="mb-1 mb-sm-0 me-sm-2">
+              <i class="fas fa-users fa-lg"></i>
+            </div>
+            <div class="text-center text-sm-start">
+              <h5 class="mb-0 fs-6 fs-sm-5 fs-md-4">{{ userCount }}</h5>
+              <p class="mb-0 small">Nombre d'utilisateurs</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Documents Card -->
+      <div class="col-3">
+        <div class="card h-100 card-custom2">
+          <div class="card-body d-flex flex-column flex-sm-row align-items-center p-1 p-sm-2">
+            <div class="mb-1 mb-sm-0 me-sm-2">
+              <i class="fas fa-layer-group fa-lg"></i>
+            </div>
+            <div class="text-center text-sm-start">
+              <h5 class="mb-0 fs-6 fs-sm-5 fs-md-4">{{ documentcount }}</h5>
+              <p class="mb-0 small">Nombre de documents</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Validated Documents Card -->
+      <div class="col-3">
+        <div class="card h-100 card-custom3">
+          <div class="card-body d-flex flex-column flex-sm-row align-items-center p-1 p-sm-2">
+            <div class="mb-1 mb-sm-0 me-sm-2">
+              <i class="fas fa-check-circle fa-lg"></i>
+            </div>
+            <div class="text-center text-sm-start">
+              <h5 class="mb-0 fs-6 fs-sm-5 fs-md-4">{{ workflowcount }}</h5>
+              <p class="mb-0 small">Nombre de workflows</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rejected Documents Card -->
+      <div class="col-3">
+        <div class="card h-100 card-custom4">
+          <div class="card-body d-flex flex-column flex-sm-row align-items-center p-1 p-sm-2">
+            <div class="mb-1 mb-sm-0 me-sm-2 position-relative">
+              <i class="fas fa-times-circle fa-lg"></i>
+            </div>
+            <div class="text-center text-sm-start">
+              <h5 class="mb-0 fs-6 fs-sm-5 fs-md-4">{{ contactcount }}</h5>
+              <p class="mb-0 small">Nombre de contacts</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="my-4"></div>
+
+    <!-- Ligne avec 4 boutons responsives -->
+    <div class="row mb-3 mx-3">
+      <div class="col-12 d-flex justify-content-between flex-wrap" style="flex-wrap: nowrap;">
+        <button class="btn btn-primary mb-2 mb-sm-0 col-2 responsive-btn" (click)="openmodal()">Ajouter Contact</button>
+        <button
+          class="btn btn-warning mb-2 mb-sm-0 col-2 responsive-btn"
+          [routerLink]="'/creerworkflow'">
+          Créer un Workflow
+        </button>
+        <button
+          class="btn btn-warning mb-2 mb-sm-0 col-2 responsive-btn"
+          [routerLink]="'/parametragedocument'">
+          Paramétrer un document
+        </button>
+        <button
+          class="btn btn-warning mb-2 mb-sm-0 col-2 responsive-btn"
+          [routerLink]="'/doc'">
+          Consulter les documents
+        </button>
+      </div>
+    </div>
+
+
+    <div class="my-4"></div>
+
+
+
+
+
+
+    <!-- Table workflows Récents -->
+    <div class="table-wrapper">
+      <div class="table-title">Workflows Récents</div>
+    <div class="table-container">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Nom </th>
+          <th>Crée par</th>
+
+          <th scope="col">Progrès</th>
+
+          <th scope="col">Statut</th>
+
+
+
+          <!-- Colonne "Date de soumission" avec tri -->
+          <th scope="col">
+            Date de création
+
+          </th>
+
+
+
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let workflow of allWorkflows">
+
+          <td>{{ workflow.nom }} </td>
+          <td>{{ workflow.createdBy.prenom }} {{ workflow.createdBy.nom }}</td>
+
+          <td>
+            <div class="col-md-8">
+              <!-- Réduit la largeur à 8/12 colonnes sur les écrans moyens et grands -->
+              <div class="progress-wrapper">
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-primary" role="progressbar"
+                       [style.width.%]="workflow.progres"
+                       [attr.aria-valuenow]="workflow.progres" aria-valuemin="0"
+                       aria-valuemax="100">
+                  </div>
+                </div>
+                <div class="progress-badge" [style.left.%]="workflow.progres">
+                  <span class="badge">{{workflow.progres}}%</span>
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <div class="status-utilisateur" [ngClass]="workflow.status">
+              <div class="dot">
+                <div class="dot2"></div>
+              </div>
+              <div class="text">{{getStatusLabel(workflow.status)}}</div>
+            </div>
+          </td>
+          <td>{{ workflow.dateCreation | date:'dd/MM/yyyy'}}<br>
+            {{workflow.dateCreation | date:'à HH:mm'}}</td>
+
+
+
+
+
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+
+
+
+    <!-- Graphiques -->
+    <div class="row ">
+      <!-- Colonne 1 : Graphique en barres -->
+      <div class="col-12 col-lg-6 position-relative">
+        <div class="chart-container position-relative ">
+          <canvas id="chart1"></canvas>
+
+
+        </div>
+      </div>
+
+
+
+
+      <!-- Colonne 2 : Graphique en ligne -->
+      <div class="col-12 col-lg-6 position-relative">
+        <div class="chart-container position-relative">
+          <canvas id="chart2"></canvas>
+          <div class="dropdown-container">
+            <select class="form-select chart-dropdown" (change)="onWorkflowChange($event)">
+              <option *ngFor="let workflow of allWorkflowsForDropdown" [value]="workflow.id">
+                {{ workflow.nom }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+
+
+    <!-- Table Documents Récents -->
+    <div class="table-wrapper">
+      <div class="table-title">Documents Récents</div>
+      <div class="table-container">
+        <table>
+          <thead>
+          <tr>
+            <th scope="col">Nom du document</th>
+            <th scope="col">Type</th>
+            <th scope="col">Statut</th>
+
+
+
+
+            <!-- Colonne "Date de soumission" avec tri -->
+            <th scope="col">
+              Date de Soumission
+
+            </th>
+
+            <th scope="col">
+              Date de Validation
+
+            </th>
+            <th>Soumis par</th>
+            <th>Workflow associé</th>
+
+
+
+            <th scope="col">Action</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let documentSoumis of allDocs">
+
+            <td>{{ documentSoumis.fileName }} </td>
+            <td>{{ documentSoumis.type }}</td>
+            <td>
+              <div class="status-utilisateur" [ngClass]="documentSoumis.documentStatus">
+                <div class="dot">
+                  <div class="dot2"></div>
+                </div>
+                <div class="text">{{getStatusLabeldocument(documentSoumis.documentStatus)}}</div>
+              </div>
+            </td>
+            <td>{{ documentSoumis.dateUpload | date:'dd/MM/yyyy'}}<br>
+              {{documentSoumis.dateUpload | date:'à HH:mm'}}</td>
+            <td>{{ documentSoumis.datevalidation | date:'dd/MM/yyyy'}}<br>
+              {{documentSoumis.datevalidation | date:'à HH:mm'}}</td>
+            <td>{{documentSoumis.contact.nom}} {{documentSoumis.contact.prenom}}</td>
+            <td>{{documentSoumis.workflow.nom}}</td>
+
+
+            <td>
+              <a href="/detailsdoc" class="action-icon"><i class="fas fa-eye"></i></a>
+              <a class="action-icon"><i class="fas fa-download"></i></a>
+            </td>
+
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+
+
+    <div class="row ">
+      <!-- Colonne Graphique -->
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Statut des Documents</h5>
+            <div class="position-relative">
+              <canvas id="documentChart"></canvas>
+              <div class="chart-center-text">
+                <h2 class="mb-0">{{totalDocuments}}</h2>
+                <small class="text-muted">Documents</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne Contacts -->
+      <div class="col-md-6">
+        <div class="card h-100 d-flex flex-column">
+          <div class="card-body">
+            <h5 class="card-title mb-4">Liste de contacts récents</h5>
+
+            <div class="contact-list flex-grow-1">
+              <!-- Boucle sur allUsers -->
+              <div class="contact-item mb-3 p-3 border-bottom d-flex justify-content-between align-items-center"
+                   *ngFor="let user of allUsers">
+                <div>
+                  <h6 class="mb-1">{{ user.nom }} {{ user.prenom }}</h6>
+                  <small class="text-muted">{{ user.positionEntreprise || 'Position inconnue' }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <a [href]="'mailto:' + user.email" class="action-icon"><i class="fas fa-envelope"></i></a>
+                  <a href="#" class="action-icon"><i class="fas fa-phone"></i></a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+
+
+
+
+
+
+  </div>
+</div>

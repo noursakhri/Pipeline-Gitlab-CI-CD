@@ -1,0 +1,234 @@
+
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.5px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Création d'un Workflow</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                   style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{
+                  currentUser.nom }}
+                {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+
+    <form (ngSubmit)="next()">
+
+    <div class="card p-3">
+        <div class="card-body">
+            <!-- Première ligne : Nom et Email -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Nom du Workflow <span class="text-danger">*</span></label>
+                <input [(ngModel)]="formData.nom" name="nom" type="text" class="form-control"
+                       placeholder="Nom du Workflow"
+                       [ngClass]="{'is-invalid': formSubmitted && formErrors['nom']}"
+                       (ngModelChange)="onNomChange()">
+                <div *ngIf="formSubmitted && formErrors['nom']" class="invalid-feedback">
+                  {{ formErrors['nom'] }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Assigné à</label>
+                <div class="card flex justify-center">
+                  <p-multiselect
+                    [options]="admins"
+                    [(ngModel)]="selectedAdmins"
+                    placeholder="Assigné à"
+                    optionLabel="name"
+                    display="chip"
+                    styleClass="w-full md:w-80"
+                    name="admins"
+                    size="small">
+                  </p-multiselect>
+
+                </div>
+
+              </div>
+            </div>
+
+
+            <!-- Ligne Description -->
+            <div class="row mb-3">
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                <textarea [(ngModel)]="formData.description" name="description" class="form-control" rows="5" placeholder="Ajouter une description..." ></textarea>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Documents requis <span class="text-danger">*</span></label>
+                <div class="card flex justify-center">
+                  <p-multiselect
+                    [options]="docs"
+                    [(ngModel)]="selectedDocs"
+                    placeholder="Choisir les documents"
+                    optionLabel="name"
+                    display="chip"
+                    styleClass="w-full md:w-80"
+                    name="selectedDocs"
+                    [ngClass]="{'ng-invalid': formSubmitted && formErrors['documents']}"
+                    (onChange)="onDocsChange()"
+                    size="small">
+                  </p-multiselect>
+                  <div *ngIf="formSubmitted && formErrors['documents']" class="text-danger mt-1">
+                    {{ formErrors['documents'] }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Durée du workflow(en jours)</label>
+                <input [(ngModel)]="formData.duree" name="duree" type="number" class="form-control" min="1" placeholder="Durée">
+              </div>
+            </div>
+            <div class="row mb-3">
+
+
+              <div class="col-md-6">
+                <label class="form-label">Notifications activées ? <input class="ms-2" [(ngModel)]="formData.notificationsActives" type="checkbox" name="notificationsActives" /></label>
+
+              </div>
+
+            </div>
+
+
+        </div>
+      </div>
+
+
+
+      <div class="mt-4">
+        <!-- Nouvelle ligne : Ajouter un fichier Excel contact -->
+        <div class="row mb-3">
+          <div class="col-12">
+            <h4>Les contacts concernés <span class="text-danger">*</span></h4>
+            <h6>Option 1: ajouter un fichier Excel contact</h6>
+
+            <div class="file-drop-area" id="file-drop-area"
+                 style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; text-align: center;">
+              <div class="d-block mb-2" style="flex-basis: 100%; display: flex; justify-content: center; align-items: center;">
+                <!-- Ici on affiche soit l'icône, soit l'image au même endroit -->
+                <i class="fas fa-upload fa-2x" *ngIf="!uploadedFileName" style="width: 48px; height: 48px; line-height: 48px;"></i>
+                <img *ngIf="uploadedFileName" src="assets/excel.png" alt="Excel icon" style="width: 48px; height: 48px;">
+              </div>
+
+              <div class="d-block" style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-basis: 100%;">
+                <span *ngIf="!uploadedFileName">Glissez et déposez un fichier ou cliquez pour importer</span>
+                <span *ngIf="uploadedFileName" class="text-success" style="font-weight: bold;">
+        {{ uploadedFileName }} importé
+                </span>
+
+              </div>
+
+              <input type="file" class="file-upload-input" id="file-upload" (change)="onFileSelected($event)" style="flex-basis: 100%;">
+            </div>
+
+
+            <div *ngIf="importError" class="text-danger mt-2">
+              {{ importError }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Ligne de texte avant les listes -->
+        <div class="col-12">
+          <h6>Option 2: choisir parmi les contacts disponibles </h6>
+        </div>
+
+        <!-- Colonne pour les options disponibles -->
+        <div class="col-6">
+          <div class="list-container">
+            <h5 class="title">Disponibles</h5> <!-- Titre pour la première liste -->
+            <input type="text" [(ngModel)]="searchAvailable" name="searchAvailable" class="form-control mb-3" placeholder="Rechercher...">            <select multiple class="form-select" size="10">
+              <ng-container *ngIf="filterOptions(availableOptions, searchAvailable).length > 0; else emptyAvailable">
+                <option *ngFor="let option of filterOptions(availableOptions, searchAvailable)"
+                        (click)="moveItem(option, availableOptions, selectedOptions); onContactsChange()">
+                  {{ option.name }}
+                </option>
+              </ng-container>
+            </select>
+            <ng-template #emptyAvailable>
+              <p>Aucune option disponible</p>
+            </ng-template>
+          </div>
+          <div *ngIf="formSubmitted && formErrors['contacts']" class="text-danger mt-1">
+            {{ formErrors['contacts'] }}
+          </div>
+        </div>
+
+
+        <!-- Colonne pour les options sélectionnées -->
+        <div class="col-6">
+          <div class="list-container">
+            <h5 class="title">Sélectionnées</h5> <!-- Titre pour la deuxième liste -->
+            <input type="text" [(ngModel)]="searchSelected" name="searchSelected" class="form-control mb-3" placeholder="Rechercher...">            <select multiple class="form-select" size="10">
+              <ng-container *ngIf="filterOptions(selectedOptions, searchSelected).length > 0; else emptySelected">
+                <option *ngFor="let option of filterOptions(selectedOptions, searchSelected)"
+                        (click)="moveItem(option, selectedOptions, availableOptions)">
+                  {{ option.name }}
+                </option>
+              </ng-container>
+            </select>
+            <ng-template #emptySelected>
+              <p>Aucune option sélectionnée</p>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+
+
+
+
+
+      <!-- Ligne avec les boutons Créer et Annuler -->
+      <div class="row mt-4">
+        <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+          <button type="submit" class="btn create-btn col-12 col-md-2 mb-2 mb-md-0" >
+            Suivant <i class="fas fa-chevron-right"></i>
+          </button>
+
+        </div>
+      </div>
+
+    </form>
+
+
+    </div>
+  </div>
+
+

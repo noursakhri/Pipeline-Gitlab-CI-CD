@@ -1,0 +1,97 @@
+.sidebar {
+  background-color: #0d47a1; /* Bleu */
+  color: white; /* Texte en blanc */
+  min-height: 97vh; /* Hauteur minimale sur toute la hauteur */
+  border-radius: 20px; /* Arrondi des coins */
+  margin-top: 15px; /* Ajout d'une marge en haut */
+  margin-left: 8px; /* Marge à gauche */
+  margin-bottom: 20px; /* Marge en bas */
+  padding: 10px 20px; /* Marge intérieure égale gauche/droite */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.icon-wrapper {
+  width: 25px; /* ou 30px selon la taille souhaitée pour l'icône */
+  flex-shrink: 0; /* empêche l'icône de se réduire */
+}
+
+.content-wrapper {
+  flex-grow: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar img {
+  max-width: 50%; /* Assure que l'image est responsive */
+  height: auto; /* Conserve les proportions de l'image */
+}
+
+.sidebar h5 {
+  color: white; /* Texte en blanc pour les titres */
+}
+
+.sidebar-item {
+  background-color: #0d47a1; /* Un bleu légèrement plus foncé */
+  padding: 10px; /* Espacement autour du texte */
+  border-radius: 8px; /* Coins arrondis pour chaque élément */
+  margin-bottom: 10px; /* Espacement entre les éléments */
+  transition: background-color 0.3s ease; /* Effet de transition au survol */
+  width: 100%; /* Assure que les éléments occupent toute la largeur de la colonne */
+  box-sizing: border-box; /* Inclut le padding dans la largeur totale */
+  cursor: pointer; /* Ajoute un curseur pointer pour indiquer que c'est cliquable */
+}
+
+.sidebar-item:hover {
+  background-color: #1565c0; /* Fond qui devient encore plus foncé au survol */
+}
+
+/* Style pour les éléments de sidebar actifs */
+.sidebar-item.active {
+  background-color: #1565c0; /* Même couleur que le hover */
+  font-weight: bold; /* Texte en gras */
+}
+
+.sidebar-item h6 {
+  margin: 0; /* Supprime les marges par défaut autour du texte */
+  font-size: 0.7rem; /* Ajuste la taille du texte */
+  word-wrap: break-word; /* Permet au texte long de se couper et ne pas déborder */
+}
+
+/* Styles généraux pour les icônes */
+.sidebar-icon {
+  font-size: 15px; /* Taille par défaut pour les icônes de la sidebar */
+  transition: font-size 0.3s ease; /* Animation douce lors du changement de taille */
+}
+
+.icon-dropdown {
+  font-size: 8px; /* Taille de l'icône de flèche par défaut */
+  transition: font-size 0.3s ease; /* Animation douce pour l'icône de flèche */
+}
+
+.d-block {
+  color: white; /* Texte blanc pour la lisibilité */
+  font-size: 0.7rem; /* Taille de texte identique à celle des éléments de la sidebar */
+  padding: 6px 0; /* Espacement similaire pour ne pas surcharger */
+  text-decoration: none; /* Retirer le soulignement */
+  display: block; /* Pour que chaque lien soit sur une nouvelle ligne */
+  width: 100%; /* Pour que les liens prennent toute la largeur disponible */
+  transition: color 0.3s ease; /* Pour ajouter un effet de survol similaire */
+}
+
+.d-block:hover {
+  color: #00FF00; /* Changer la couleur du texte en vert au survol */
+}
+
+/* Style pour les liens actifs */
+.link-active {
+  color: #00FF00 !important; /* Texte en vert */
+  font-weight: bold; /* Texte en gras */
+}
+
+/* Animation pour la rotation de l'icône dropdown */
+.icon-dropdown.rotate {
+  transform: rotate(180deg);
+}

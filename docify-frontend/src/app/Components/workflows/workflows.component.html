@@ -1,0 +1,277 @@
+<div class="container-fluid vh-100 d-flex">
+    <!-- Colonne de gauche (Sidebar) -->
+    <div class="left-column">
+        <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+    </div>
+
+    <!-- Colonne de droite (Scrollable Content) -->
+    <div class="right-column">
+        <div class="row align-items-center mb-3 custom-style">
+            <!-- Carte avec border-radius et couleur personnalisée -->
+            <div class="card rounded-card custom-bg-color text-white w-100">
+                <div class="card-body p-0">
+                    <div class="row align-items-center">
+                        <!-- Colonne à gauche avec le titre "Dashboard" -->
+                        <div class="col-6">
+                            <h2 class="mb-0">Workflows</h2>
+                        </div>
+
+                        <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+                        <div class="col-6 d-flex justify-content-end align-items-center">
+                            <!-- Icône de notification -->
+                          <div class="notification-wrapper">
+                            <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                            <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+                          </div>
+                            <!-- Image de profil cliquable -->
+                            <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                                style="cursor: pointer;">
+
+                            <!-- Nom de l'admin cliquable -->
+                            <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{
+                                currentUser.nom }}
+                                {{currentUser.prenom}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+            <i class="fas fa-arrow-left"></i>
+        </div>
+
+
+        <!-- table -->
+
+        <div class="table-wrapper">
+            <!-- En-tête avec la barre de filtre et les boutons -->
+            <div class="table-header d-flex justify-content-between align-items-center flex-wrap p-2">
+                <div class="table-title fw-bold fs-4">Liste des Workflows</div>
+
+
+                <!-- Barre de filtre -->
+                <div class="button-base" (click)="toggleFiltersPopup($event)">
+                    <div class="text">Filters</div>
+                    <i class="fa fa-filter"></i>
+                </div>
+
+                <!-- Popup de filtres -->
+                <div *ngIf="showFiltersPopup" class="filters-popup-overlay" (click)="$event.stopPropagation()">
+                    <div class="filters-popup-content">
+                        <h3>Filtrer les workflows</h3>
+
+                        <div class="filter-field">
+                            <label for="nom">Nom:</label>
+                            <input type="text" id="nom" [(ngModel)]="filters.nom" placeholder="Filtrer par nom">
+                        </div>
+                        <div class="filter-field">
+                            <label for="progres">Progrès:</label>
+                            <input type="text" id="progres" [(ngModel)]="filters.progres"
+                                placeholder="Filtrer par progrès">
+                        </div>
+
+                        <div class="filter-field">
+                            <label>Statut:</label>
+                            <div class="radio-group">
+                                <label>
+                                    <input type="radio" [(ngModel)]="filters.status" [value]="WorkflowStatus.LANCE">
+                                    Lancé
+                                </label>
+                                <label>
+                                    <input type="radio" [(ngModel)]="filters.status" [value]="WorkflowStatus.TERMINE">
+                                    Terminé
+                                </label>
+                                <label>
+                                    <input type="radio" [(ngModel)]="filters.status" [value]="WorkflowStatus.CLOTURE">
+                                    Clôturé
+                                </label>
+                                <label>
+                                    <label>
+                                        <input type="radio" [(ngModel)]="filters.status"
+                                            [value]="WorkflowStatus.EN_ATTENTE"> En&nbsp;attente
+                                    </label>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- Dans le popup de filtres -->
+                        <div class="filter-field">
+                            <label for="dateCreation">Date de création:</label>
+                            <input type="date" id="dateCreation" [(ngModel)]="filters.dateCreation"
+                                placeholder="Filtrer par date">
+                        </div>
+
+
+
+
+                        <div class="filter-buttons">
+                            <button class="btn1 rounded" (click)="applyFilters()">Filtrer</button>
+                            <button class="btn3 rounded" (click)="resetFilters()">Réinitialiser</button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Boutons d'action -->
+                <div class="d-flex flex-wrap gap-2 mt-2 mt-md-0">
+                    <button class="btn1 rounded" [routerLink]="['/creerworkflow']">
+                        <i class="fas fa-plus"></i> Ajouter Workflow
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Table responsive -->
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom </th>
+                            <th>Crée par</th>
+
+                            <th scope="col">Progrès</th>
+
+                            <th scope="col">Statut</th>
+
+
+
+                            <!-- Colonne "Date de soumission" avec tri -->
+                            <th scope="col">
+                                Date de création
+                                <i class="fas fa-arrow-up arrow-icon" [class.rotated]="activePopup === 'date'"
+                                    (click)="toggleSortPopup('date', $event)"
+                                    style="cursor: pointer; margin-left: 8px;"></i>
+
+                                <!-- Popup de tri -->
+                                <div class="popup-sort" *ngIf="activePopup === 'date'"
+                                    (click)="$event.stopPropagation()">
+                                    <p (click)="sortBy('recent')">Trier par plus récent</p>
+                                    <p (click)="sortBy('oldest')">Trier par plus ancien</p>
+                                </div>
+                            </th>
+
+
+
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let workflow of displayedWorkflows">
+
+                            <td>{{ workflow.nom }} </td>
+                            <td>{{ workflow.createdBy.prenom }} {{ workflow.createdBy.nom }}</td>
+
+                            <td>
+                                <div class="col-md-8">
+                                    <!-- Réduit la largeur à 8/12 colonnes sur les écrans moyens et grands -->
+                                    <div class="progress-wrapper">
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-primary" role="progressbar"
+                                                [style.width.%]="workflow.progres"
+                                                [attr.aria-valuenow]="workflow.progres" aria-valuemin="0"
+                                                aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <div class="progress-badge" [style.left.%]="workflow.progres">
+                                            <span class="badge">{{workflow.progres}}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="status-utilisateur" [ngClass]="workflow.status">
+                                    <div class="dot">
+                                        <div class="dot2"></div>
+                                    </div>
+                                    <div class="text">{{getStatusLabel(workflow.status)}}</div>
+                                </div>
+                            </td>
+                            <td>{{ workflow.dateCreation | date:'dd/MM/yyyy'}}<br>
+                                {{workflow.dateCreation | date:'à HH:mm'}}</td>
+
+                            <td>
+
+                                <!-- Icône pour lancer un workflow (uniquement si le statut n'est pas "LANCE") -->
+
+                                <a class="action-icon" title="détails" (click)="openmodal(workflow.id)">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                              <a class="action-icon" title="activer/désactiver notifications"
+                                 (click)="toggleWorkflowNotifications(workflow.id, $event)">
+                                <i class="fas fa-bell bell-icon" [class.strikethrough]="!workflow.notificationsActives"></i>
+                              </a>
+
+                                <a class="action-icon" [routerLink]="['/modifierworkflow1', workflow.id]"
+                                    title="Éditer">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <!-- Icône Supprimer (masquée si LANCE) -->
+                                <a *ngIf="workflow.status !== 'LANCE'" class="action-icon danger" title="Supprimer"
+                                    (click)="confirmDeleteWorkflow(workflow.id)">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                                <!-- Bouton Lancer/Clôturer dynamique -->
+                                <a class="action-icon" (click)="handlePopup(workflow)"
+                                    [title]="workflow.status === 'LANCE' ? 'Clôturer le workflow' : 'Lancer le workflow'">
+                                    <i [class]="workflow.status === 'LANCE' ? 'fas fa-stop' : 'fas fa-play'"></i>
+                                </a>
+
+
+                            </td>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- pagination -->
+            <div class="custom-pagination">
+                <button (click)="previousPage()" [disabled]="currentPage === 0">
+                    <i class="fas fa-chevron-left"></i> <!-- Icône précédent -->
+                </button>
+
+                <span class="page-info">
+                    {{ getDisplayedRange() }} sur {{ filteredWorkflows.length }}
+                </span>
+
+                <button (click)="nextPage()" [disabled]="currentPage >= getTotalPages() - 1">
+                    <i class="fas fa-chevron-right"></i> <!-- Icône suivant -->
+                </button>
+            </div>
+        </div>
+
+
+
+
+
+    </div>
+</div>
+<!-- Popup de suppression -->
+<div *ngIf="showSuppConfirmDialog" class="popup-overlay">
+    <div class="popup-content">
+        <p>Êtes-vous sûr de vouloir supprimer ce workflow ?</p>
+        <button class="btn2" (click)="deleteWorkflow()">supprimer</button>
+        <button class="btn3" (click)="cancelDelete()">Annuler</button>
+    </div>
+</div>
+<!-- Popup de lancement -->
+<div *ngIf="showLancementConfirmDialog" class="popup-overlay">
+    <div class="popup-content">
+        <p>Êtes-vous sûr de vouloir lancer ce workflow ?</p>
+        <button class="btn2" (click)="LancerWorkflow()">Lancer</button>
+        <button class="btn3" (click)="cancelLancer()">Annuler</button>
+    </div>
+</div>
+<!-- Popup de clôture -->
+<div *ngIf="showClotureConfirmDialog" class="popup-overlay">
+    <div class="popup-content">
+        <p>Êtes-vous sûr de vouloir clôturer ce workflow ?</p>
+        <button class="btn2" (click)="CloturerWorkflow()">Clôturer</button>
+        <button class="btn3" (click)="cancelCloturer()">Annuler</button>
+    </div>
+</div>

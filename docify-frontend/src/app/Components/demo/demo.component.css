@@ -1,0 +1,16 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* Empêche le scrolling */
+}
+
+.container-fluid, .row {
+  height: 100%;
+  margin: 0;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* La vidéo couvre toute la surface sans laisser d'espaces */
+}

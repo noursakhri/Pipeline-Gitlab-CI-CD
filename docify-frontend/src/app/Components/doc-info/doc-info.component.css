@@ -1,0 +1,14 @@
+/* Conteneur responsive */
+.doc-viewer-container {
+  width: 100%;
+  height: 100vh;  /* Ajuste la hauteur selon la taille de l'écran */
+  display: flex;
+  justify-content: center;  /* Centrer horizontalement */
+  align-items: center;  /* Centrer verticalement */
+  overflow: hidden;  /* Empêche le débordement */
+}
+
+ngx-doc-viewer {
+  width: 100%;
+  height: 100%;  /* Rendre la visionneuse pleine taille du conteneur */
+}

@@ -1,0 +1,383 @@
+
+
+<div class="container-fluid vh-100 d-flex">
+    <!-- Colonne de gauche (Sidebar) -->
+    <div class="left-column">
+        <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+    </div>
+
+    <!-- Colonne de droite (Scrollable Content) -->
+    <div class="right-column">
+        <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+            <!-- Carte avec border-radius et couleur personnalisée -->
+            <div class="card rounded-card custom-bg-color text-white w-100">
+                <div class="card-body p-0">
+                    <div class="row align-items-center">
+                        <!-- Colonne à gauche avec le titre "Dashboard" -->
+                        <div class="col-6">
+                            <h2 class="mb-0">Dashboard</h2>
+                        </div>
+
+                        <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+                        <div class="col-6 d-flex justify-content-end align-items-center">
+                            <!-- Icône de notification -->
+                          <div class="notification-wrapper">
+                            <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                            <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+                          </div>
+
+
+                          <!-- Image de profil cliquable -->
+                            <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                                style="cursor: pointer;">
+
+                            <!-- Nom de l'admin cliquable -->
+                            <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{
+                                currentUser.nom }}
+                                {{currentUser.prenom}}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+            <i class="fas fa-arrow-left"></i>
+        </div>
+
+
+
+        <!-- carte1 -->
+
+      <div class="card p-3 mb-3">
+        <div class="d-flex flex-wrap gap-2 ms-auto justify-content-end">
+          <button class="btn responsive-btn me-2"  [routerLink]="['/modifierworkflow1', workflow.id]">
+            <i class="fas fa-edit"></i> Modifier
+          </button>
+          <button class="btn responsive-btn me-2" (click)="showSuppPopup()">
+            <i class="fas fa-trash"></i> Supprimer
+          </button>
+          <!-- Remplacez votre icône de cloche existante par : -->
+          <a class="action-icon" title="activer/désactiver notifications"
+             (click)="toggleWorkflowNotifications($event)">
+            <i class="fas fa-bell bell-icon" [class.strikethrough]="!workflow?.notificationsActives"></i>
+          </a>
+        </div>
+
+
+
+
+
+
+
+            <!-- 1ʳᵉ ligne-->
+            <div class="row mb-3 mt-4">
+
+
+                <div class="col-md-6">
+                    <p class="fw-bold mb-1">Nom du workflow</p>
+                    <p class="small mb-0">{{ workflow.nom }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="fw-bold mb-1">Créé par</p>
+                    <p class="small mb-0">{{ workflow.createdBy.prenom }} {{ workflow.createdBy.nom }}</p>
+                </div>
+
+            </div>
+
+            <!-- 2ᵉ ligne  -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p class="fw-bold mb-1">Date de création</p>
+                    <p class="small mb-0">{{ workflow.dateCreation | date:'dd/MM/yyyy'}}
+                        {{workflow.dateCreation | date:'à HH:mm'}}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="fw-bold mb-1">Dernière modification</p>
+                    <p class="small mb-0">
+                        <ng-container *ngIf="workflow.derniereModification; else jamaisModifie">
+                            {{ workflow.derniereModification | date:'dd/MM/yyyy'}} {{workflow.derniereModification |
+                            date:'à HH:mm'}}
+                        </ng-container>
+                        <ng-template #jamaisModifie>Jamais modifié</ng-template>
+                    </p>
+                </div>
+
+
+
+            </div>
+
+            <!-- 3ᵉ ligne : Description seule -->
+            <div class="mb-3" *ngIf="workflow?.description">
+                <p class="fw-bold mb-1">Description</p>
+                <div class="border rounded p-3 bg-light" style="height: 120px; overflow: hidden;">
+                    <p class="small mb-0 text-wrap">
+                        {{ workflow.description }}
+                    </p>
+                </div>
+            </div>
+            <div class="row mb-3 mt-4">
+                <div class="col-md-6">
+                    <p class="fw-bold mb-1">Status</p>
+                    <div class="status-utilisateur" [ngClass]="workflow.status">
+                        <div class="dot">
+                            <div class="dot2"></div>
+                        </div>
+                        <div class="text">{{getStatusLabel(workflow.status)}}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <p class="fw-bold mb-1">Progrès</p> <!-- mb-1 = moins d'espace sous le label -->
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="progress-wrapper">
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" role="progressbar"
+                                        [style.width.%]="workflow.progres" [attr.aria-valuenow]="workflow.progres"
+                                        aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <div class="progress-badge" [style.left.%]="workflow.progres">
+                                    <span class="badge">{{workflow.progres}}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <!-- Colonne Notifications activées -->
+                <div class="col-md-6">
+                    <p><strong>Notifications activées?</strong><br>{{ getBooleanLabel(workflow.notificationsActives) }}
+                    </p>
+                </div>
+                <div class="col-md-6" *ngIf="workflow?.duree">
+                    <p><strong>Durée</strong><br>{{ workflow.duree }}</p>
+                </div>
+            </div>
+            <div class="row mb-3 mt-4">
+                <p class="mb-1"><strong>Documents requis :</strong></p>
+                <div *ngFor="let doc of workflow.documentsParametres" class="ms-3 mb-2">
+                    <p class="mb-0">{{ doc.nom }} – {{ doc.typeDocument }}</p>
+                </div>
+                <p class="fw-bold mb-3" *ngIf="workflow?.usersAssignes">Assigné à</p>
+
+                <div class="assigned-users" *ngIf="workflow?.usersAssignes">
+                    <span *ngFor="let user of workflow.usersAssignes" class="assigned-user">{{ user.nom }}
+                        {{user.prenom}}</span>
+                </div>
+            </div>
+
+        </div>
+
+
+
+        <!-- carte2 -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Initiation du workflow</h5>
+
+
+
+
+              <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+              <div class="row mb-3">
+                <!-- Colonne email + carte 1 -->
+                <div class="col-md-6" *ngIf="workflow?.emailInitiation">
+                  <p><strong>Votre email :</strong></p>
+                  <div class="card">
+                    <div class="card-body card-body-custom">
+                      <div [innerHTML]="workflow.emailInitiation"></div>
+                      <a href="#" class="text-primary">Voir plus</a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Colonne SMS + carte 2 -->
+                <div class="col-md-6" *ngIf="workflow?.smsInitiation">
+                  <p><strong>Votre SMS :</strong></p>
+                  <div class="card ">
+                    <div class="card-body card-body-custom">
+                      <p>{{ workflow.smsInitiation }}</p>
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- carte3 -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Validation du workflow</h5>
+
+
+
+              <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+              <div class="row mb-3">
+                <!-- Colonne email + carte 1 -->
+                <div class="col-md-6" *ngIf="workflow?.emailValidation">
+                  <p><strong>Votre email :</strong></p>
+                  <div class="card">
+                    <div class="card-body card-body-custom">
+                      <div [innerHTML]="workflow.emailValidation"></div>
+
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                <!-- Colonne SMS + carte 2 -->
+                <div class="col-md-6" *ngIf="workflow?.smsValidation">
+                  <p><strong>Votre SMS :</strong></p>
+                  <div class="card ">
+                    <div class="card-body card-body-custom">
+                      <div [innerHTML]="workflow.smsValidation"></div>
+
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- carte4 -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Relance du workflow</h5>
+
+                        <!-- Première ligne -->
+                        <div class="row mb-3">
+                            <!-- Colonne Documents requis -->
+                            <div class="col-md-6">
+                                <p><strong>Nombre de relances automatiques :</strong><br>{{workflow.nombreDeRelance}}
+                                </p>
+                            </div>
+
+                        </div>
+
+
+              <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+              <div class="row mb-3">
+                <!-- Colonne email + carte 1 -->
+                <div class="col-md-6" *ngIf="workflow?.emailRelance">
+                  <p><strong>Votre email :</strong></p>
+                  <div class="card">
+                    <div class="card-body card-body-custom">
+                      <div [innerHTML]="workflow.emailRelance"></div>
+
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Colonne SMS + carte 2 -->
+                            <div class="col-md-6" *ngIf="workflow?.smsRelance">
+                                <p><strong>Votre SMS :</strong></p>
+                                <div class="card ">
+                                    <div class="card-body card-body-custom">
+                                        <p>{{ workflow.smsRelance }}</p>
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- carte5 -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Cloture du workflow</h5>
+
+
+
+                        <!-- Deuxième ligne -->
+
+              <!-- Troisième ligne (Vos emails et SMS avec cartes) -->
+              <div class="row mb-3">
+                <!-- Colonne email + carte 1 -->
+                <div class="col-md-6" *ngIf="workflow?.emailCloture">
+                  <p><strong>Votre email :</strong></p>
+                  <div class="card">
+                    <div class="card-body card-body-custom">
+                      <div [innerHTML]="workflow.emailCloture"></div>
+
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                <!-- Colonne SMS + carte 2 -->
+                <div class="col-md-6" *ngIf="workflow?.smsCloture">
+                  <p><strong>Votre SMS :</strong></p>
+                  <div class="card ">
+                    <div class="card-body card-body-custom">
+                      <div [innerHTML]="workflow.smsCloture"></div>
+
+
+                                        <a href="#" class="text-primary">Voir plus</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <!-- Colonne archivage auto -->
+                            <div class="col-md-6">
+                                <p><strong>Archivage automatique des documents
+                                        ?</strong><br>{{getBooleanLabel(workflow.archivageAutomatiqueDesDocuments)}}</p>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </div>
+</div>
+<!-- Popup de suppression -->
+<div *ngIf="showSuppConfirmDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir supprimer ce workflow ?</p>
+    <button class="btn2" (click)="deleteWorkflow()">supprimer</button>
+    <button class="btn3" (click)="cancelDelete()">Annuler</button>
+  </div>
+</div>

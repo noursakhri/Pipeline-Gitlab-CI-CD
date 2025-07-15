@@ -1,0 +1,243 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <!-- 1ere ligne-->
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Créer un utilisateur</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                            {{ unreadNotificationsCount }}
+                            </span>
+              </div>
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{ currentUser.nom}}
+                {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+
+    <div class="card p-3">
+      <div class="card-header">
+        <h5>Créer un utilisateur</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="userForm">
+          <!-- Première ligne : Nom et Email -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="nom">Nom</label>
+              <input type="text" id="nom" formControlName="nom" class="form-control" placeholder="Nom"
+                (blur)="userForm.get('nom')?.markAsTouched()">
+              <div *ngIf="userForm.get('nom')?.invalid && userForm.get('nom')?.touched" class="text-danger">
+                <small *ngIf="userForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                <small *ngIf="userForm.get('nom')?.errors?.['minlength']">Le nom doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="prenom" class="form-label">Prénom</label>
+              <input type="text" id="prenom" formControlName="prenom" class="form-control" placeholder="Prénom"
+                (blur)="userForm.get('prenom')?.markAsTouched()">
+              <div *ngIf="userForm.get('prenom')?.invalid && userForm.get('prenom')?.touched" class="text-danger">
+                <small *ngIf="userForm.get('prenom')?.errors?.['required']">Le prénom est requis</small>
+                <small *ngIf="userForm.get('prenom')?.errors?.['minlength']">Le prénom doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="login_email" class="form-label">Email</label>
+              <input type="text" id="login_email" formControlName="email" class="form-control" placeholder="Email"
+                autocomplete="off" (blur)="userForm.get('email')?.markAsTouched()">
+              <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched" class="text-danger">
+                <small *ngIf="userForm.get('email')?.errors?.['required']">L'email est requis</small>
+                <small *ngIf="userForm.get('email')?.errors?.['email']">Veuillez entrer un email valide</small>
+              </div>
+            </div>
+
+            <div class="col-md-6 position-relative">
+              <label for="login_password" class="form-label">Mot de passe</label>
+              <div class="input-group">
+                <input [type]="showPassword ? 'text' : 'password'" id="login_password" formControlName="password"
+                  class="form-control" placeholder="Mot de passe" autocomplete="new-password"
+                  (blur)="userForm.get('password')?.markAsTouched()">
+                <span class="input-group-text" (click)="togglePassword('password')" style="cursor: pointer;">
+                  <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                </span>
+              </div>
+              <div *ngIf="showValidationErrors && userForm.get('password')?.invalid" class="text-danger">
+                <small *ngIf="userForm.get('password')?.errors?.['required']">Le mot de passe est requis</small>
+                <small *ngIf="userForm.get('password')?.errors?.['minlength']">Le mot de passe doit avoir au moins 8
+                  caractères</small>
+                <small *ngIf="userForm.get('password')?.errors?.['pattern']">
+                  Le mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère
+                  spécial
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <!-- Pour le champ confirmPassword -->
+            <div class="col-md-6 position-relative">
+              <label class="form-label" for="confirmPassword">Confirmer Mot de passe</label>
+              <div class="input-group">
+                <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword"
+                  formControlName="confirmPassword" class="form-control" placeholder="Confirmer le mot de passe"
+                  (blur)="userForm.get('confirmPassword')?.markAsTouched()">
+                <span class="input-group-text" (click)="togglePassword('confirmPassword')" style="cursor: pointer;">
+                  <i class="fas" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
+                </span>
+              </div>
+              <div
+                *ngIf="userForm.get('confirmPassword')?.invalid && (userForm.get('confirmPassword')?.touched || userForm.get('confirmPassword')?.dirty)"
+                class="text-danger">
+                <small *ngIf="userForm.get('confirmPassword')?.errors?.['required']">La confirmation du mot de passe est
+                  requise</small>
+                <small *ngIf="userForm.get('confirmPassword')?.hasError('mismatch')">Les mots de passe ne correspondent
+                  pas</small>
+
+              </div>
+            </div>
+            <!-- ... reste du template inchangé ... -->
+            <div class="col-md-6">
+              <label class="form-label">Rôle</label>
+              <div class="input-group">
+                <select class="form-control" formControlName="role">
+                  <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+                </select>
+                <span class="input-group-text"><i class="fas fa-chevron-down"></i></span>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Ligne avec les boutons Créer et Annuler -->
+    <div class="row mt-4">
+      <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+        <!-- Bouton Annuler -->
+        <button type="button" class="btn cancel-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+          routerLink="/userslist">Annuler</button>
+
+        <!-- Bouton Créer -->
+        <button type="button" class="btn create-btn col-12 col-md-3 mb-2 mb-md-0" (click)="Confirmationmodal()"
+          [disabled]="!isFormValid">
+          Créer
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+
+<div class="modal fade" id="userCreatedModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true"
+  data-bs-backdrop="static" data-bs-keyboard="false"> <!-- Ajout de ces 2 attributs -->
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <!-- Titre conditionnel avec messagetitle -->
+        <h5 *ngIf="!message" class="modal-title w-100 text-center" id="modalTitle">Voulez-vous vraiment créer cet
+          utilisateur ?</h5>
+        <h5 *ngIf="message" class="modal-title w-100 text-center" id="modalTitle1">{{ messagetitle }}</h5>
+        <!-- Affiche le messagetitle en remplacement du titre original -->
+
+      </div>
+
+      <div class="modal-body">
+        <!-- Affichage du message de succès ou d'erreur -->
+        <ng-container *ngIf="message">
+          <p class="text-center">{{ message }}</p>
+        </ng-container>
+
+        <ng-container *ngIf="!message">
+          <!-- Affiche les détails de l'utilisateur uniquement si aucun message n'est présent -->
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Nom :</strong><br> {{ user.nom }}</p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Prénom :</strong><br> {{ user.prenom }}</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Email :</strong><br> {{ user.email }}</p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Mot de passe :</strong><br> ********</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Rôle :</strong><br> {{ user.role }}</p>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="modal-footer justify-content-center border-0">
+        <!-- Boutons conditionnels -->
+        <!-- Boutons avant confirmation (quand on demande confirmation) -->
+        <div *ngIf="!message" class="d-flex justify-content-center w-100 gap-3">
+          <button type="button" class="btn create-btn flex-grow-1 py-2" [disabled]="isSubmitting"
+            [innerText]="isSubmitting ? 'En cours...' : 'Confirmer'" (click)="onSubmit()"
+            [ngStyle]="{ 'background-color': isSubmitting ? '#AAABAB' : '', 'cursor': isSubmitting ? 'not-allowed' : 'pointer' }">
+          </button>
+
+          <button type="button" class="btn cancel-btn flex-grow-1 py-2" data-bs-dismiss="modal">Annuler</button>
+        </div>
+
+        <!-- Boutons après confirmation -->
+        <div *ngIf="message" class="d-flex justify-content-center w-100 gap-3">
+          <!-- Bouton "Créer un autre" seulement en cas de succès -->
+          <button *ngIf="isSuccess" type="button" class="btn create-btn flex-grow-1 py-2" (click)="closeModal()">
+            Créer un autre
+          </button>
+          <button *ngIf="isSuccess" type="button" class="btn cancel-btn flex-grow-1 py-2" (click)="closeModal1()">
+            Retour à la liste
+          </button>
+          <button *ngIf="!isSuccess" type="button" class="btn cancel-btn flex-grow-1 py-2"
+            data-bs-dismiss="modal">Fermer</button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

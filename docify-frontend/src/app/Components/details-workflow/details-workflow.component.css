@@ -1,0 +1,342 @@
+.container-fluid {
+  display: flex;
+  flex-wrap: wrap; /* Permet d'adapter les colonnes sur petits écrans */
+  background-color: #f2f2f2;
+
+}
+
+.left-column {
+  width: 16.67%; /* 2/12 = 16.67% */
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.right-column {
+  width: 88.33%; /* 10/12 = 83.33% */
+  margin-left: 15.75%; /* Réduit l'espace entre les deux colonnes */
+  height: 100vh;
+  overflow-y: auto;
+  padding: 15px;
+  background-color: #f2f2f2;
+}
+
+
+/* 🌍 Pour les petits écrans (mobile, tablette) */
+@media (max-width: 1360px) {
+  .left-column {
+    width: 100%;
+    height: auto; /* Ajuste la hauteur selon le contenu */
+    position: relative; /* Ne reste plus fixe */
+  }
+
+  .right-column {
+    width: 100%;
+    margin-left: 0;
+    height: auto;
+  }
+}
+
+
+.profile-img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+}
+
+/* Styles pour les boutons avec fond blanc et contour bleu */
+.responsive-btn {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #0d47a1;
+  color: #0d47a1;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+}
+
+/* Effet au survol (hover) */
+.responsive-btn:hover {
+  background-color: #0d47a1; /* Fond bleu */
+  color: white; /* Texte en blanc */
+  transform: translateY(-2px); /* Légère élévation du bouton */
+}
+.responsive-btn1 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #797979; /* Contour bleu foncé */
+  color: #797979; /* Texte bleu foncé */
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px; /* Coins légèrement arrondis */
+}
+
+/* Effet au survol (hover) */
+.responsive-btn1:hover {
+  background-color: #797979; /* Fond gris */
+  color: white; /* Texte en blanc */
+  transform: translateY(-2px); /* Effet de montée */
+}
+
+/* Add these styles to your existing CSS */
+.progress-wrapper {
+  position: relative;
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+.progress-bar {
+  background-color: #0d47a1 !important; /* Bleu foncé */
+}
+
+.progress-badge {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.progress-badge .badge {
+  font-size: 0.75rem;
+  padding: 0.35em 0.65em;
+  background-color: #0d47a1 !important; /* Même bleu foncé pour le badge */
+}
+
+
+.rounded-card {
+  border-radius: 15px; /* Rayon du bord pour arrondir */
+  padding: 10px 20px; /* Espacement à l'intérieur de la carte */
+}
+
+.no-padding-top {
+  padding-top: 0 !important; /* Enlever le padding en haut */
+}
+
+.custom-bg-color {
+  background-color: #0d47a1; /* Couleur bleue personnalisée */
+}
+
+
+
+.text-white {
+  color: white;
+}
+.action-icon {
+  color: #0d47a1;
+  cursor: pointer; /* Ajoute un curseur pointer pour indiquer que c'est cliquable */
+  position: relative; /* Nécessaire pour positionner la pseudo-classe */
+  font-size: 1.8rem; /* Augmente la taille de l'icône */
+}
+
+
+.strikethrough::after {
+  content: ''; /* Crée un élément vide */
+  position: absolute;
+  top: 50%; /* Place la ligne au centre verticalement */
+  left: -8px; /* Déplace la ligne légèrement vers la gauche */
+  width: 170%; /* Augmente la largeur de la ligne (120% de la largeur de l'icône) */
+  height: 2px; /* Épaisseur de la ligne */
+  background-color: #0d47a1; /* Couleur de la ligne, la même que celle de l'icône */
+  transform: rotate(135deg); /* Incline la ligne à 45 degrés */
+  transform-origin: center; /* Centre la ligne pour qu'elle parte du centre */
+  z-index: 1; /* S'assure que la ligne est au-dessus de l'icône */
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Assure que le popup est au-dessus de tout */
+}
+
+.popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  max-width: 400px;
+  width: 80%; /* Largeur flexible pour rendre le popup responsive */
+}
+.popup-content button {
+  margin: 10px;
+}
+.btn2 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: #0b3c87;
+  border: 2px solid #0b3c87;
+  color: white;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+/* Bouton annuler */
+.btn3 {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #797979;
+  color: #797979;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+  border-radius: 5px;
+}
+
+.btn3:hover {
+  background-color: #797979;
+  color: white;
+  transform: translateY(-2px);
+}
+.custom-card {
+  max-width: 150px; /* Largeur maximale de la carte */
+  margin: 0 auto;   /* Centrer la carte dans sa colonne */
+}
+
+.custom-card .card-body {
+  padding: 8px;     /* Espacement réduit dans le corps de la carte */
+}
+
+.custom-card .card-title {
+  font-size: 14px;  /* Taille du texte réduite pour les titres */
+  text-align: center; /* Centrer le texte du titre */
+}
+.assigned-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+}
+
+.assigned-label {
+  color: #333;
+  font-size: 14px;
+}
+
+.assigned-users {
+  display: flex;
+  gap: 8px;
+}
+
+.assigned-user {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 14px;
+  color: #333;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.status-utilisateur,
+.status-utilisateur * {
+  box-sizing: border-box;
+}
+
+.status-utilisateur {
+  border-radius: 15.39px;
+  padding: 1.92px 7.69px 1.92px 5.77px;
+  display: flex;
+  flex-direction: row;
+  gap: 5.77px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 94px;
+  position: relative;
+}
+/* Style pour statut actif */
+.status-utilisateur.TERMINE {
+  background: rgba(5, 196, 117, 0.2);
+}
+.status-utilisateur.TERMINE .dot2 {
+  background: #05c475;
+}
+.status-utilisateur.TERMINE .text {
+  color: #05c475;
+}
+
+/* Style pour statut inactif */
+.status-utilisateur.EN_ATTENTE {
+  background: rgba(223, 164, 0, 0.3);
+}
+.status-utilisateur.EN_ATTENTE .dot2 {
+  background: #dfa400;
+}
+.status-utilisateur.EN_ATTENTE .text {
+  color: #dfa400;
+}
+
+/* Style pour statut inactif */
+.status-utilisateur.CLOTURE {
+  background: rgba(255, 0, 0, 0.2);
+}
+.status-utilisateur.CLOTURE .dot2 {
+  background: #ff0000;
+}
+.status-utilisateur.CLOTURE .text {
+  color: #ff0000;
+}
+/* Style pour statut inactif */
+.status-utilisateur.LANCE {
+  background: rgba(13, 71, 161, 0.2);
+}
+.status-utilisateur.LANCE .dot2 {
+  background: #0d47a1;
+}
+.status-utilisateur.LANCE .text {
+  color: #0d47a1;
+}
+.dot {
+  flex-shrink: 0;
+  width: 7.69px;
+  height: 7.69px;
+  position: relative;
+  overflow: hidden;
+}
+
+.dot2 {
+  border-radius: 50%;
+  width: 5.77px;
+  height: 5.77px;
+  position: absolute;
+  left: 0.96px;
+  top: 0.96px;
+}
+.text {
+  text-align: center;
+  font-family: "Inter-Medium", sans-serif;
+  font-size: 11.5px;
+  line-height: 17.3px;
+  font-weight: 500;
+  position: relative;
+}
+/* Ajoutez ceci dans votre workflows.component.css */
+.notification-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: 5px; /* Ajustez cette valeur pour positionner horizontalement */
+  background-color: red;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-25%) translateX(25%); /* Ajustement fin */
+}

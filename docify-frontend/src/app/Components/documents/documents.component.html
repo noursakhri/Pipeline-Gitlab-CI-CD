@@ -1,0 +1,245 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Liste Des Documents</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                  {{ unreadNotificationsCount }}
+                </span>
+              </div>
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{ currentUser.nom }}
+                {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <!-- table -->
+
+    <div class="table-wrapper">
+      <!-- En-tête avec la barre de filtre et les boutons -->
+      <div class="table-header d-flex justify-content-between align-items-center flex-wrap p-2">
+        <div class="table-title fw-bold fs-4">Liste Des Documents</div>
+
+        <!-- Barre de filtre -->
+        <div class="button-base" (click)="toggleFiltersPopup($event)">
+          <div class="text">Filters</div>
+          <i class="fa fa-filter"></i>
+        </div>
+
+        <!-- Popup de filtres -->
+        <div *ngIf="showFiltersPopup" class="filters-popup-overlay" (click)="$event.stopPropagation()">
+          <div class="filters-popup-content">
+            <h3>Filtrer les contacts</h3>
+
+            <div class="filter-field">
+              <label for="nom">Nom du fichier:</label>
+              <input type="text" id="nom" [(ngModel)]="filters.fileName" placeholder="Filtrer par nom du fichier">
+            </div>
+
+            <div class="filter-field">
+              <label for="prenom">Type de fichier:</label>
+              <input type="text" id="prenom" [(ngModel)]="filters.type" placeholder="Filtrer par type">
+            </div>
+
+            <div class="filter-field">
+              <label>Statut:</label>
+              <div class="radio-group">
+                <label>
+                  <input type="radio" [(ngModel)]="filters.documentStatus" [value]="UserStatus.VALIDE"> validé
+                </label>
+                <label>
+                  <input type="radio" [(ngModel)]="filters.documentStatus" [value]="UserStatus.EN_ATTENTE"> En attente
+                </label>
+              </div>
+            </div>
+            <!-- Dans le popup de filtres -->
+            <div class="filter-field">
+              <label for="dateCreation">Date de Soumission:</label>
+              <input type="date" id="dateCreation" [(ngModel)]="filters.datesoumission"
+                placeholder="Filtrer par date de soumission">
+            </div>
+            <div class="filter-field">
+              <label for="dateValidation">Date de Validation:</label>
+              <input type="date" id="dateValidation" [(ngModel)]="filters.datevalidation"
+                placeholder="Filtrer par date de Validation">
+            </div>
+
+            <div class="filter-buttons">
+              <button class="btn1 rounded" (click)="applyFilters()">Filtrer</button>
+              <button class="btn3 rounded" (click)="resetFilters()">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="d-flex flex-wrap gap-2 mt-2 mt-md-0">
+
+          <!-- Bouton d'activation' qui déclenche l'affichage du popup -->
+          <button class="btn1 rounded" (click)="showactivationPopup()" [disabled]="selectedContactIds.length === 0">
+            <i class="fas fa-user-check"></i> Supprimer
+          </button>
+
+          <!-- Bouton de désactivation avec responsive -->
+          <button class="btn1 rounded" (click)="showDesactivConfirmationPopup()"
+            [disabled]="selectedContactIds.length === 0">
+            <i class="fas fa-ban"></i> Archiver
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Table responsive -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span>-</span></th>
+              <th scope="col">Nom du document</th>
+              <th scope="col">Type</th>
+              <th scope="col">Format</th>
+              <th scope="col">Statut</th>
+
+              <!-- Colonne "Date de soumission" avec tri -->
+              <th scope="col">
+                Date de Soumission
+                <i class="fas fa-arrow-up arrow-icon" [class.rotated]="activePopup === 'date'"
+                  (click)="toggleSortPopup('date', $event)" style="cursor: pointer; margin-left: 8px;"></i>
+
+                <!-- Popup de tri -->
+                <div class="popup-sort" *ngIf="activePopup === 'date'" (click)="$event.stopPropagation()">
+                  <p (click)="sortBy('recent')">Trier par plus récent</p>
+                  <p (click)="sortBy('oldest')">Trier par plus ancien</p>
+                </div>
+              </th>
+
+              <th>Soumis par</th>
+              <th>Workflow associé</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let documentSoumis of displayedDocs">
+              <td>
+                <input type="checkbox" [checked]="selectedContactIds.includes(documentSoumis.id)"
+                  (change)="toggleSelection(documentSoumis.id)">
+              </td>
+              <td>
+                <!-- Icône du type de fichier + nom -->
+                <div class="d-flex align-items-center">
+                  <i [class]="getFileIcon(documentSoumis)" style="margin-right: 8px;"></i>
+                  <span>{{ documentSoumis.fileName }}</span>
+                </div>
+              </td>
+              <td>{{ documentSoumis.documentParametreId.typeDocument }}</td>
+              <td>
+                <!-- Badge pour le format -->
+                <span class="badge" [class.bg-danger]="isPdfDocument(documentSoumis)"
+                  [class.bg-primary]="!isPdfDocument(documentSoumis)">
+                  {{ getFileTypeDisplay(documentSoumis) }}
+                </span>
+              </td>
+              <td>
+                <div class="status-utilisateur" [ngClass]="documentSoumis.documentStatus">
+                  <div class="dot">
+                    <div class="dot2"></div>
+                  </div>
+                  <div class="text">{{getStatusLabel(documentSoumis.documentStatus)}}</div>
+                </div>
+              </td>
+              <td>{{ documentSoumis.datesoumission | date:'dd/MM/yyyy'}}<br>
+                {{documentSoumis.datesoumission | date:'à HH:mm'}}</td>
+
+              <td>{{documentSoumis.contact.nom}} {{documentSoumis.contact.prenom}}</td>
+              <td>{{documentSoumis.workflow.nom}}</td>
+
+              <td>
+                <div class="d-flex gap-1">
+                  <!-- Bouton Voir détails - SEULEMENT pour les PDFs -->
+                  <a *ngIf="isPdfDocument(documentSoumis)" [routerLink]="['/detailsdoc', documentSoumis.id]"
+                    class="action-icon" title="Voir les détails (PDF)">
+                    <i class="fas fa-eye text-primary"></i>
+                  </a>
+
+                  <!-- Icône d'information pour les non-PDFs -->
+                  <span *ngIf="!isPdfDocument(documentSoumis)" class="action-icon disabled"
+                    title="Aperçu non disponible pour ce type de fichier">
+                    <i class="fas fa-eye-slash text-muted"></i>
+                  </span>
+
+                  <!-- Bouton Télécharger - TOUJOURS visible -->
+                  <a class="action-icon" (click)="downloadDocument(documentSoumis)" style="cursor: pointer;"
+                    title="Télécharger le fichier">
+                    <i class="fas fa-download text-success"></i>
+                  </a>
+                </div>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- pagination -->
+      <div class="custom-pagination">
+        <button (click)="previousPage()" [disabled]="currentPage === 0">
+          <i class="fas fa-chevron-left"></i> <!-- Icône précédent -->
+        </button>
+
+        <span class="page-info">
+          {{ getDisplayedRange() }} sur {{ filteredDocs.length }}
+        </span>
+
+        <button (click)="nextPage()" [disabled]="currentPage >= getTotalPages() - 1">
+          <i class="fas fa-chevron-right"></i> <!-- Icône suivant -->
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Popup de confirmation -->
+<div *ngIf="showactivationConfirmDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir supprimer ces documents ?</p>
+    <button class="btn2" (click)="softDeleteSelected()">Supprimer</button>
+    <button class="btn3" (click)="cancelactivation()">Annuler</button>
+  </div>
+</div>
+
+<!-- Popup de confirmation pour la désactivation -->
+<div *ngIf="showDesactivDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir archiver ces utilisateurs ?</p>
+    <button class="btn2" (click)="archiveSelected()">Archiver</button>
+    <button class="btn3" (click)="canceldesactivation()">Annuler</button>
+  </div>
+</div>

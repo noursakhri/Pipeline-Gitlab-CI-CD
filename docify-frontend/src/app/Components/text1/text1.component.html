@@ -1,0 +1,157 @@
+
+<div class="container-fluid text-editor-container">
+  <!-- Barre d'outils -->
+  <div class="toolbar d-flex">
+    <!-- Undo/Redo Arrows -->
+    <div class="toolbar-group">
+      <button class="toolbar-button" (click)="undo()" title="Annuler (Ctrl+Z)">
+        <i class="fas fa-undo"></i>
+      </button>
+
+      <button class="toolbar-button" (click)="redo()" title="Rétablir (Ctrl+Y)">
+        <i class="fas fa-redo"></i>
+      </button>
+
+    </div>
+
+    <!-- Font Family Dropdown -->
+    <div class="toolbar-group">
+      <div class="dropdown">
+        <button class="toolbar-button font-dropdown" (click)="showFontDropdown = !showFontDropdown">
+          {{ currentFont.name }}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="dropdown-content" *ngIf="showFontDropdown">
+          <button *ngFor="let font of fonts" (click)="setFont(font)">
+            <span [style.fontFamily]="font.value">{{ font.name }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Font Size Dropdown -->
+    <div class="toolbar-group">
+      <div class="dropdown">
+        <button class="toolbar-button size-dropdown" (click)="showSizeDropdown = !showSizeDropdown">
+          <span>{{ currentSize.name }}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="dropdown-content" *ngIf="showSizeDropdown">
+          <button *ngFor="let size of fontSizes" (click)="setFontSize(size)">
+            {{ size.name }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Text Formatting -->
+    <div class="toolbar-group">
+      <button class="toolbar-button" (click)="execCommand('bold')" title="Gras">
+        <strong>B</strong>
+      </button>
+      <button class="toolbar-button" (click)="execCommand('italic')" title="Italique">
+        <em>I</em>
+      </button>
+      <button class="toolbar-button" (click)="execCommand('underline')" title="Souligné">
+        <u>U</u>
+      </button>
+    </div>
+
+    <!-- Text Color -->
+    <div class="toolbar-group">
+      <div class="dropdown">
+        <button class="toolbar-button" (click)="showColorPicker = !showColorPicker" title="Couleur">
+          <span class="text-color">A</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="color-picker" *ngIf="showColorPicker">
+          <button class="color-option" *ngFor="let color of ['#000000', '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF']"
+                  [style.backgroundColor]="color"
+                  (click)="setColor(color)">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Text Alignment -->
+    <div class="toolbar-group">
+      <button class="toolbar-button" (click)="execCommand('justifyLeft')" title="Aligner à gauche">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="15" y2="12"/>
+          <line x1="3" y1="18" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <button class="toolbar-button" (click)="execCommand('justifyCenter')" title="Centrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+          <line x1="6" y1="18" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <button class="toolbar-button" (click)="execCommand('justifyRight')" title="Aligner à droite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="9" y1="12" x2="21" y2="12"/>
+          <line x1="6" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Lists -->
+    <div class="toolbar-group">
+      <button class="toolbar-button" (click)="execCommand('insertUnorderedList')" title="Liste à puces">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <circle cx="4" cy="6" r="1"/>
+          <circle cx="4" cy="12" r="1"/>
+          <circle cx="4" cy="18" r="1"/>
+        </svg>
+      </button>
+      <button class="toolbar-button" (click)="execCommand('insertOrderedList')" title="Liste numérotée">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="10" y1="6" x2="21" y2="6"/>
+          <line x1="10" y1="12" x2="21" y2="12"/>
+          <line x1="10" y1="18" x2="21" y2="18"/>
+          <path d="M4 6h1v4"/>
+          <path d="M4 10h2"/>
+          <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Indentation -->
+    <div class="toolbar-group">
+      <button class="toolbar-button" (click)="execCommand('outdent')" title="Diminuer le retrait">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="7 8 3 12 7 16"/>
+          <line x1="21" y1="12" x2="3" y2="12"/>
+        </svg>
+      </button>
+      <button class="toolbar-button" (click)="execCommand('indent')" title="Augmenter le retrait">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="17 8 21 12 17 16"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+        </svg>
+      </button>
+    </div>
+
+
+  </div>
+
+  <!-- Éditeur de texte -->
+  <div #editor class="text-editor form-control" contenteditable="true" (input)="onContentChanged($event)"></div>
+  <!-- Pied de page -->
+  <div class="editor-footer">
+    <button class="cancel-button" (click)="cancel()">Annuler</button>
+    <button class="confirm-button" (click)="saveChanges()">Enregistrer</button>
+  </div>
+</div>

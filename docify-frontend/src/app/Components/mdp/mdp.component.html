@@ -1,0 +1,138 @@
+<!-- Partie bleue (50% de l'écran) -->
+<div class="blue-section">
+  <div class="back-button">
+    <a routerLink="/profiladmin">
+      <i class="fas fa-arrow-left"></i>
+    </a>
+  </div>
+</div>
+
+<!-- Partie blanche (50% de l'écran) -->
+<div class="white-section"></div>
+
+<!-- Carte de contenu centrée verticalement -->
+<!-- Carte de contenu centrée verticalement -->
+<div class="content-card-container">
+  <div class="content-card">
+    <!-- Logo -->
+    <div class="logo-container text-center">
+      <img src="./assets/logo2.png" alt="Logo" class="logo" style="max-width: 180px; height: auto;" />
+    </div>
+
+    <!-- Titre -->
+    <div class="row mb-1 mt-1">
+      <div class="col text-center">
+        <h2>Réinitialiser mot de passe</h2>
+      </div>
+    </div>
+
+    <!-- Affichage conditionnel -->
+    <ng-container *ngIf="!successMessage; else successBlock">
+      <!-- Formulaire de réinitialisation -->
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="changePasswordForm" (ngSubmit)="onSubmit()">
+        <!-- Mot de passe actuel -->
+        <div class="row mb-3">
+          <div class="col">
+            <label for="oldPassword" class="form-label">Mot de passe actuel</label>
+            <div class="input-group">
+              <input
+                [type]="passwordType1"
+                id="oldPassword"
+                class="form-control"
+                placeholder="Votre mot de passe actuel"
+                formControlName="oldPassword" />
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePassword(1)">
+                <i class="fas" [ngClass]="passwordIconClass1"></i>
+              </button>
+            </div>
+            <div *ngIf="changePasswordForm.get('oldPassword')?.invalid && changePasswordForm.get('oldPassword')?.touched"
+                 class="text-danger">
+              Ce champ est requis
+            </div>
+          </div>
+        </div>
+
+        <!-- Nouveau mot de passe -->
+        <div class="row mb-3">
+          <div class="col">
+            <label for="newPassword" class="form-label">Nouveau mot de passe</label>
+            <div class="input-group">
+              <input
+                [type]="passwordType2"
+                id="newPassword"
+                class="form-control"
+                placeholder="Nouveau mot de passe"
+                formControlName="newPassword" />
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePassword(2)">
+                <i class="fas" [ngClass]="passwordIconClass2"></i>
+              </button>
+            </div>
+            <div *ngIf="changePasswordForm.get('newPassword')?.invalid && changePasswordForm.get('newPassword')?.touched"
+                 class="text-danger">
+              <div *ngIf="changePasswordForm.get('newPassword')?.errors?.['required']">
+                Ce champ est requis
+              </div>
+              <div *ngIf="changePasswordForm.get('newPassword')?.errors?.['pattern']">
+                Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un caractère spécial
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirmation -->
+        <div class="row mb-3">
+          <div class="col">
+            <label for="confirmPassword" class="form-label">Confirmer le mot de passe</label>
+            <div class="input-group">
+              <input
+                [type]="passwordType3"
+                id="confirmPassword"
+                class="form-control"
+                placeholder="Confirmer le nouveau mot de passe"
+                formControlName="confirmPassword" />
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePassword(3)">
+                <i class="fas" [ngClass]="passwordIconClass3"></i>
+              </button>
+            </div>
+            <div *ngIf="changePasswordForm.get('confirmPassword')?.invalid && changePasswordForm.get('confirmPassword')?.touched"
+                 class="text-danger">
+              Ce champ est requis
+            </div>
+            <div *ngIf="changePasswordForm.errors?.['mismatch'] &&
+                        changePasswordForm.get('confirmPassword')?.touched &&
+                        changePasswordForm.get('newPassword')?.touched"
+                 class="text-danger">
+              Les mots de passe ne correspondent pas
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton de soumission -->
+        <div class="row mb-3">
+          <div class="col text-center">
+            <button type="submit" class="btn2" [disabled]="changePasswordForm.invalid">
+              Réinitialiser
+            </button>
+          </div>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- Bloc de succès -->
+    <ng-template #successBlock>
+      <div class="text-center mt-3" style="color: green; font-weight: 600;">
+        {{ successMessage }}
+      </div>
+      <div class="text-center mt-3">
+        <button class="btn2" (click)="navigateToProfile()">
+          Retour au profil
+        </button>
+      </div>
+    </ng-template>
+
+  </div>
+</div>

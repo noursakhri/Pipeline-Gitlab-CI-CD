@@ -1,0 +1,163 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+    <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Modifier un utilisateur</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()" style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" (click)="goToProfile()" style="cursor: pointer;">{{ currentUser.nom }} {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="back-button" (click)="window.history.back()" style="cursor: pointer;">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+
+    <!-- Formulaire de modification d'utilisateur -->
+      <div class="card p-3">
+        <div class="card-header">
+          <h5>Modifier un utilisateur</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="userForm">
+            <!-- Première ligne : Nom et Email -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label" for="nom">Nom</label>
+                <input type="text" id="nom" formControlName="nom" class="form-control" placeholder="Nom" >
+                <div *ngIf="showValidationErrors && userForm.get('nom')?.invalid" class="text-danger">
+                  <small *ngIf="userForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                  <small *ngIf="userForm.get('nom')?.errors?.['minlength']">Le nom doit avoir au moins 2 caractères</small>
+                  <small *ngIf="userForm.get('nom')?.errors?.['pattern']">
+                    Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes ,les chiffres ne sont pas autorisés.
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="prenom" class="form-label">Prénom</label>
+                <input type="text" id="prenom" formControlName="prenom" class="form-control" placeholder="Prénom" >
+                <div *ngIf="showValidationErrors && userForm.get('prenom')?.invalid" class="text-danger">
+                  <small *ngIf="userForm.get('prenom')?.errors?.['required']">Le prénom est requis</small>
+                  <small *ngIf="userForm.get('prenom')?.errors?.['minlength']">Le prénom doit avoir au moins 2 caractères</small>
+                  <small *ngIf="userForm.get('prenom')?.errors?.['pattern']">Le prénom ne doit contenir que des lettres, espaces, tirets ou apostrophes ,les chiffres ne sont pas autorisés.</small>
+
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Troisième ligne : Rôle et Invitation -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="login_email" class="form-label">Email</label>
+                <input
+                  type="text"
+                  id="login_email"
+                  formControlName="email"
+                  class="form-control"
+                  placeholder="Email"
+                  autocomplete="off"
+                 >
+                <div *ngIf="showValidationErrors && userForm.get('email')?.invalid" class="text-danger">
+                  <small *ngIf="userForm.get('email')?.errors?.['required']">L'email est requis</small>
+                  <small *ngIf="userForm.get('email')?.errors?.['email']">Veuillez entrer un email valide</small>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Rôle</label>
+                <div class="input-group">
+                  <select class="form-control" formControlName="role">
+                    <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+                  </select>
+                  <span class="input-group-text"><i class="fas fa-chevron-down"></i></span>
+                </div>
+              </div>
+
+
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Statut</label>
+                <div class="input-group">
+                  <select class="form-control" formControlName="status">
+                    <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+                  </select>
+                  <span class="input-group-text"><i class="fas fa-chevron-down"></i></span>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Ligne avec les boutons Créer et Annuler -->
+    <div class="row mt-4">
+      <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+        <!-- Bouton Annuler -->
+        <button type="button" class="btn cancel-btn col-12 col-md-3 me-2 mb-2 mb-md-0" routerLink="/userslist">Annuler</button>
+
+        <!-- Bouton Créer -->
+        <button
+          type="button"
+          class="btn create-btn col-12 col-md-3 mb-2 mb-md-0"
+          (click)="showmodifPopup()"
+        >
+          Modifier
+        </button>
+      </div>
+
+    </div>
+
+
+
+
+
+    </div>
+  </div>
+
+  <!-- Modal sans titre, centré -->
+  <div id="successModal" #successModal class="modal fade" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body">
+          <p>Votre utilisateur a été créé avec succès !</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- Popup de modification -->
+<div *ngIf="showConfirmDialog" class="popup-overlay">
+  <div class="popup-content">
+    <p>Êtes-vous sûr de vouloir modifier cet utilisateur ?</p>
+    <button class="btn2" (click)="onSubmit()">modifier</button>
+    <button class="btn3" (click)="cancelmodifier()">Annuler</button>
+  </div>
+</div>
+

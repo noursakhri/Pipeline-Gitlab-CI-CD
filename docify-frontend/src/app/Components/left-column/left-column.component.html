@@ -1,0 +1,119 @@
+<div class="sidebar "> <!-- Ajoutez d-flex, flex-column, et h-100 -->
+  <div class="text-center mb-3">
+    <img src="./assets/logo.png" alt="Logo" class="img-fluid">
+  </div>
+
+  <div class="sidebar-item d-flex align-items-center justify-content-between gap-2" routerLink="/das"
+    routerLinkActive="active">
+    <div class="icon-wrapper text-center">
+      <i class="fas fa-home"></i>
+    </div>
+    <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+      <h6 class="mb-0">Dashboard</h6>
+    </div>
+  </div>
+
+  <div class="sidebar-item d-flex align-items-center justify-content-between gap-2" (click)="toggleSection('user')"
+    [class.active]="isSectionActive('user')">
+    <div class="icon-wrapper text-center">
+      <i class="fas fa-users"></i>
+    </div>
+    <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+      <h6 class="mb-0">Gestion d'utilisateurs</h6>
+      <i class="fas fa-chevron-down icon-dropdown" [class.rotate]="activeSections['user']"></i>
+    </div>
+  </div>
+
+  <!-- Liens supplémentaires pour "Gestion d'utilisateurs" -->
+  <div *ngIf="activeSections['user']" class="ms-4">
+    <a routerLink="/userslist" routerLinkActive="link-active" class="d-block">listes des utilisateurs</a>
+    <a routerLink="/adduser" routerLinkActive="link-active" class="d-block">création d'un utilisateur</a>
+  </div>
+
+  <!-- Gestion de documents -->
+  <div class="sidebar-item d-flex align-items-center gap-2" (click)="toggleSection('documents')"
+    [class.active]="isSectionActive('documents')">
+    <div class="icon-wrapper text-center">
+      <i class="fas fa-file-alt"></i> <!-- Icône pour représenter un document -->
+    </div>
+    <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+      <h6 class="mb-0">Gestion de documents</h6>
+      <i class="fas fa-chevron-down icon-dropdown" [class.rotate]="activeSections['documents']"></i>
+    </div>
+  </div>
+
+  <!-- Liens supplémentaires pour "Gestion de documents" -->
+  <div *ngIf="activeSections['documents']" class="ms-4">
+    <a routerLink="/doc" routerLinkActive="link-active" class="d-block">Documents</a>
+    <a routerLink="/arch" routerLinkActive="link-active" class="d-block">Archives</a>
+  </div>
+
+  <!-- Workflow -->
+  <div class="sidebar-item d-flex align-items-center gap-2" (click)="toggleSection('workflow')"
+    [class.active]="isSectionActive('workflow')">
+    <div class="icon-wrapper text-center">
+      <i class="fas fa-tasks sidebar-icon"></i>
+    </div>
+    <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+      <h6 class="mb-0">Gestion de workflows</h6>
+      <i class="fas fa-chevron-down icon-dropdown" [class.rotate]="activeSections['workflow']"></i>
+    </div>
+  </div>
+
+  <!-- Liens supplémentaires pour "Workflow" -->
+  <div *ngIf="activeSections['workflow']" class="ms-4">
+    <a routerLink="/workflows" routerLinkActive="link-active" class="d-block">Workflows</a>
+    <a routerLink="/creerworkflow" routerLinkActive="link-active" class="d-block">Création d'un workflow</a>
+  </div>
+
+
+
+
+  <div class="sidebar-item d-flex align-items-center justify-content-between gap-2" (click)="toggleSection('contact')"
+    [class.active]="isSectionActive('contact')">
+    <div class="icon-wrapper text-center">
+      <i class="fas fa-user-circle"></i>
+    </div>
+    <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+      <h6 class="mb-0">Gestion des contacts</h6>
+      <i class="fas fa-chevron-down icon-dropdown" [class.rotate]="activeSections['contact']"></i>
+    </div>
+  </div>
+
+  <!-- Liens supplémentaires pour "Gestion d'utilisateurs" -->
+  <div *ngIf="activeSections['contact']" class="ms-4">
+    <a routerLink="/contactlist" routerLinkActive="link-active" class="d-block">listes des contacts</a>
+    <a routerLink="/creercontact" routerLinkActive="link-active" class="d-block">création d'un contact</a>
+  </div>
+
+
+  <div class="sidebar-item d-flex align-items-center justify-content-between gap-2"
+    (click)="toggleSection('parametragedoc')" [class.active]="isSectionActive('parametragedoc')">
+    <div class="icon-wrapper text-center">
+      <i class="fas fa-cogs"></i>
+    </div>
+    <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+      <h6 class="mb-0">Paramétrage des documents</h6>
+      <i class="fas fa-chevron-down icon-dropdown" [class.rotate]="activeSections['parametragedoc']"></i>
+    </div>
+  </div>
+
+  <!-- Liens supplémentaires pour "Paramétrage des documents" -->
+  <div *ngIf="activeSections['parametragedoc']" class="ms-4">
+    <a routerLink="/documentsparametres" routerLinkActive="link-active" class="d-block">Documents paramétrés</a>
+    <a routerLink="/parametragedocument" routerLinkActive="link-active" class="d-block">Paramétrer un document</a>
+  </div>
+
+
+
+  <div class="sidebar-bottom mt-auto" (click)="onLogout()">
+    <div class="sidebar-item d-flex align-items-center gap-2">
+      <div class="icon-wrapper text-center">
+        <i class="fas fa-sign-out-alt"></i>
+      </div>
+      <div class="content-wrapper d-flex justify-content-between align-items-center w-100">
+        <h6 class="mb-0">Se Déconnecter</h6>
+      </div>
+    </div>
+  </div>
+</div>

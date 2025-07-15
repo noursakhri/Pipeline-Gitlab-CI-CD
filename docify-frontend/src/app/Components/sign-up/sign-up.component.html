@@ -1,0 +1,138 @@
+
+<div class="container-fluid bg-primary-custom d-flex vh-100">
+  <div class="row flex-grow-1 w-100">
+
+    <!-- Left Section -->
+    <div class="col-md-4 p-4 text-white d-flex flex-column align-items-center justify-content-center h-100">
+      <!-- Logo -->
+      <div class="mb-3">
+        <img class="img-fluid w-25 w-md-100" [src]="'./assets/logo.png'" alt="Logo">
+      </div>
+
+      <!-- Hero Text -->
+      <div class="text-center text-md-start w-100">
+        <p class="hero-text text-responsive fw-bold">
+          Simplifiez la gestion de vos documents, optimisez votre performance
+        </p>
+      </div>
+
+      <!-- Illustration -->
+      <div class="d-flex flex-grow-1 align-items-center justify-content-center w-100">
+        <img [src]="'./assets/image0.png'" alt="Documents illustration" class="img-fluid img-responsive">
+      </div>
+    </div>
+
+
+
+    <!-- Right Section -->
+    <div class="col-md-8 d-flex flex-column min-vh-100 justify-content-center align-items-center p-4 right-section overflow-auto">
+      <div class="my-auto w-100 flex-grow-1 d-flex flex-column justify-content-center form-container" style="max-width: 70%;">
+        <h2 class="h3 mb-4 text-center">Créer un Compte</h2>
+
+        <form  (ngSubmit)="signup()" [formGroup]="signUpForm">
+          <!-- Nom Field -->
+          <div class="mb-3">
+            <label for="nom" class="form-label">Nom</label>
+            <input id="nom" formControlName="nom" name="nom" type="text" class="form-control custom-input" placeholder="Saisir votre nom"  />
+            <div *ngIf="nom?.invalid && (nom?.dirty || nom?.touched)" class="text-danger small">
+              <div *ngIf="nom?.errors?.['required']">Le nom est requis</div>
+              <div *ngIf="nom?.errors?.['minlength']">Le nom doit contenir au moins 2 caractères</div>
+              <div *ngIf="nom?.errors?.['pattern']">Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes ,les chiffres ne sont pas autorisés.
+              </div>
+
+
+            </div>
+          </div>
+
+          <!-- Prénom Field -->
+          <div class="mb-3">
+            <label for="prenom" class="form-label">Prénom</label>
+            <input id="prenom" formControlName="prenom" name="prenom" type="text" class="form-control custom-input" placeholder="Saisir votre prénom">
+            <div *ngIf="prenom?.invalid && (prenom?.dirty || prenom?.touched)" class="text-danger small">
+              <div *ngIf="prenom?.errors?.['required']">Le prénom est requis</div>
+              <div *ngIf="prenom?.errors?.['minlength']">Le prénom doit contenir au moins 2 caractères</div>
+              <div *ngIf="prenom?.errors?.['pattern']">Le prénom ne doit contenir que des lettres, espaces, tirets ou apostrophes ,les chiffres ne sont pas autorisés.</div>
+
+            </div>
+          </div>
+
+          <!-- Email Field -->
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input id="email" formControlName="email" name="email" type="email" class="form-control custom-input" placeholder="Saisir votre email" a>
+            <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="text-danger small">
+              <div *ngIf="email?.errors?.['required']">L'email est requis</div>
+              <div *ngIf="email?.errors?.['email']">Veuillez entrer une adresse email valide</div>
+              <div *ngIf="email?.errors?.['maxlength']">L'email ne peut pas dépasser 100 caractères</div>
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div class="mb-3">
+            <label for="password" class="form-label">Mot de passe</label>
+            <div class="input-group">
+              <input id="password" formControlName="password" name="password" [type]="passwordType1" class="form-control custom-input" placeholder="Saisir votre Mot de passe" autocomplete="new-password">
+              <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center" type="button" id="togglePassword1" (click)="togglePassword(1)" style="width: 35px; height: 100%;">
+                <i class="fa-solid fa-eye" [ngClass]="passwordIconClass1"></i>
+              </button>
+            </div>
+            <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="text-danger small">
+              <div *ngIf="password?.errors?.['required']">Le mot de passe est requis</div>
+              <div *ngIf="password?.errors?.['minlength']">Le mot de passe doit contenir au moins 8 caractères</div>
+              <div *ngIf="password?.errors?.['pattern']">
+                Le mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirm Password Field -->
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">Répéter le Mot de passe</label>
+            <div class="input-group">
+              <input id="confirmPassword" formControlName="confirmPassword" name="confirmPassword"
+                     [type]="passwordType2" class="form-control custom-input"
+                     placeholder="Répéter le Mot de passe" autocomplete="new-password">
+              <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center" type="button"
+                      (click)="togglePassword(2)" style="width: 35px; height: 100%;">
+                <i class="fa-solid fa-eye" [ngClass]="passwordIconClass2"></i>
+              </button>
+            </div>
+            <div class="text-danger small" *ngIf="confirmPassword?.touched && confirmPassword?.errors?.['required']">
+              La confirmation du mot de passe est requise
+            </div>
+            <div class="text-danger small" *ngIf="(confirmPassword?.touched || password?.touched) && signUpForm.errors?.['mismatch']">
+              Les mots de passe doivent être identiques
+            </div>
+          </div>
+
+
+          <button type="submit" [disabled]="signUpForm.invalid"
+                  class="btn btn-primary w-100 mb-3"
+                  [ngStyle]="{'background-color': signUpForm.invalid ? '#B2B2B2' : ''}">
+            Créer un compte
+          </button>
+
+          <p class="text-center mb-0 small" style="font-size: 0.6rem;">
+            Vous avez déjà un compte ?
+            <a href="/login" class="text-decoration-none small text-primary" style="font-size: 0.75rem;">Connectez-vous</a>
+          </p>
+        </form>
+      </div>
+
+      <div class="position-absolute bottom-0 end-0 mb-3 me-3">
+        <img class="img-fluid" src="./assets/image-20.png" alt="Developer logo" style="max-width: 100px;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up de confirmation/erreur (unchanged) -->
+<div *ngIf="showDialog" class="popup-overlay">
+  <div class="popup-content" [ngClass]="{'success-popup': isSuccess, 'error-popup': !isSuccess}">
+    <h5>{{popupMessage}}</h5>
+    <div class="popup-actions">
+      <button *ngIf="isSuccess" class="btn2" (click)="connecter()">Se connecter</button>
+      <button class="btn3" (click)="showDialog = false">Fermer</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<div class="container-fluid vh-100 d-flex">
+  <!-- Colonne de gauche (Sidebar) -->
+  <div class="left-column">
+    <app-left-column></app-left-column> <!-- Intégration du composant sidebar -->
+  </div>
+
+  <!-- Colonne de droite (Scrollable Content) -->
+  <div class="right-column">
+    <!-- 1ere ligne-->
+    <div class="row align-items-center mb-3" style=" margin-left: 0.05px; width: 100%">
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <!-- Carte avec border-radius et couleur personnalisée -->
+      <div class="card rounded-card custom-bg-color text-white w-100">
+        <div class="card-body p-0">
+          <div class="row align-items-center">
+            <!-- Colonne à gauche avec le titre "Dashboard" -->
+            <div class="col-6">
+              <h2 class="mb-0">Paramétrage du document</h2>
+            </div>
+
+            <!-- Colonne à droite avec l'icône, l'image et le texte regroupés -->
+            <div class="col-6 d-flex justify-content-end align-items-center">
+              <!-- Icône de notification -->
+              <div class="notification-wrapper">
+                <i class="fas fa-bell fa-lg me-3" (click)="openModalNotification()"></i>
+                <span *ngIf="unreadNotificationsCount > 0" class="notification-badge">
+                  {{ unreadNotificationsCount }}
+                </span>
+              </div>
+
+              <!-- Image de profil cliquable -->
+              <img src="./assets/sami.png" alt="Profil" class="profile-img me-2" (click)="goToProfile()"
+                style="cursor: pointer;">
+
+              <!-- Nom de l'admin cliquable -->
+              <p class="mb-0" *ngIf="currentUser" (click)="goToProfile()" style="cursor: pointer;">{{ currentUser.nom}}
+                {{currentUser.prenom}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="card p-3">
+      <div class="card-header">
+        <h5>Paramétrage du document</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="documentForm" (ngSubmit)="onSubmit()">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="nom" class="form-label fw-medium">Nom<span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="nom" formControlName="nom" placeholder="Nom">
+              <div *ngIf="documentForm.get('nom')?.invalid && submitted" class="text-danger">
+                <small *ngIf="documentForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                <small *ngIf="documentForm.get('nom')?.errors?.['minlength']">Le nom doit avoir au moins 2
+                  caractères</small>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="typeDocument" class="form-label fw-medium">Type<span class="text-danger">*</span></label>
+
+              <select class="form-select" id="typeDocument" [(ngModel)]="selectedType"
+                (change)="showOtherTypeInput = (selectedType?.code === 'autre')" [ngModelOptions]="{standalone: true}"
+                required>
+                <option [ngValue]="null" disabled selected>Sélectionnez un type</option>
+                <option *ngFor="let type of documentTypes" [ngValue]="type">{{type.libelle}}</option>
+              </select>
+
+              <div *ngIf="showOtherTypeInput" class="mt-2">
+                <input type="text" class="form-control" [(ngModel)]="otherType" [ngModelOptions]="{standalone: true}"
+                  placeholder="Précisez le type de document">
+              </div>
+
+              <div *ngIf="submitted && !selectedType" class="text-danger">
+                <small>Le type est requis</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Formats<span class="text-danger">*</span></label>
+              <p-multiSelect [options]="formats" formControlName="format" optionLabel="name" optionValue="value"
+                placeholder="Choisir les formats" display="chip" class="w-100">
+              </p-multiSelect>
+
+              <!-- Message d'erreur pour format -->
+              <div *ngIf="documentForm.get('format')?.invalid && submitted" class="text-danger mt-1">
+                <small *ngIf="documentForm.get('format')?.errors?.['required']">Veuillez choisir au moins un
+                  format</small>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="row mb-3">
+            <label for="description" class="form-label fw-medium">Description <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="description" formControlName="description" rows="3"
+              placeholder="Entrez la description du document..."></textarea>
+
+            <div *ngIf="documentForm.get('description')?.invalid && submitted" class="text-danger">
+              <small *ngIf="documentForm.get('description')?.errors?.['required']">La description est requise</small>
+              <small *ngIf="documentForm.get('description')?.errors?.['minlength']">La description doit contenir au
+                moins 10 caractères</small>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+    <!-- Ligne avec les boutons Créer et Annuler -->
+    <div class="row mt-4">
+      <div class="col-12 d-flex flex-column flex-md-row justify-content-center justify-content-md-end">
+        <!-- Bouton Annuler -->
+        <button type="button" class="btn cancel-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+          routerLink="/documentsparametres">Annuler</button>
+
+        <!-- Bouton Sauvegarder -->
+        <button type="button" class="btn create-btn col-12 col-md-3 me-2 mb-2 mb-md-0"
+          (click)="onSubmit()">sauvegarder</button>
+
+      </div>
+    </div>
+
+
+  </div>
+
+</div>

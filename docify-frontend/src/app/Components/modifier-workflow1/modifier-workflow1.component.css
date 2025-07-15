@@ -1,0 +1,186 @@
+.container-fluid {
+  display: flex;
+  flex-wrap: wrap; /* Permet d'adapter les colonnes sur petits écrans */
+  background-color: #f2f2f2;
+
+}
+
+.left-column {
+  width: 16.67%; /* 2/12 = 16.67% */
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.right-column {
+  width: 88.33%; /* 10/12 = 83.33% */
+  margin-left: 15.75%; /* Réduit l'espace entre les deux colonnes */
+  height: 100vh;
+  overflow-y: auto;
+  padding: 15px;
+  background-color: #f2f2f2;
+}
+
+/* 🌍 Pour les petits écrans (mobile, tablette) */
+@media (max-width: 1360px) {
+  .left-column {
+    width: 100%;
+    height: auto; /* Ajuste la hauteur selon le contenu */
+    position: relative; /* Ne reste plus fixe */
+  }
+
+  .right-column {
+    width: 100%;
+    margin-left: 0;
+    height: auto;
+  }
+}
+
+
+.profile-img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+}
+.custom-btn {
+  border: 2px solid #0d47a1;
+  background-color: white;
+  color: #0d47a1;
+  transition: all 0.3s ease-in-out;
+}
+
+.custom-btn:hover {
+  background-color: #0d47a1;
+  color: white;
+}
+
+.custom-btn.active {
+  background-color: #0d47a1;
+  color: white;
+}
+
+
+/* Style pour le bouton Créer */
+.create-btn {
+  background-color: #0d47a1;
+  color: white;
+  border: none;
+
+  cursor: pointer;
+}
+
+.create-btn:hover {
+  background-color: #0b3c8c;
+}
+
+
+.file-drop-area {
+  position: relative;
+  border: 2px dashed #ced4da;  /* Changer la couleur de la bordure en gris clair */
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  background-color: white;
+}
+.responsive-btn {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  height: auto;
+  background-color: white;
+  border: 2px solid #0d47a1;
+  color: #0d47a1;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
+}
+
+/* Effet au survol (hover) */
+.responsive-btn:hover {
+  background-color: #0d47a1; /* Fond bleu */
+  color: white; /* Texte en blanc */
+  transform: translateY(-2px); /* Légère élévation du bouton */
+}
+
+
+.file-drop-area:hover {
+  background-color: #e9ecef;
+}
+
+.file-drop-area i {
+  color: #6c757d;  /* Changer la couleur de l'icône en gris clair */
+  margin-bottom: 10px;
+}
+
+.file-drop-area span {
+  color: #6c757d;  /* Garder la couleur gris clair pour le texte */
+  font-size: 14px;
+}
+
+.file-upload-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-upload-input:focus {
+  outline: none;
+}
+.title {
+  color: #0d47a1; /* Couleur spécifique pour les titres */
+  margin-bottom: 10px; /* Ajoute un espacement sous le titre */
+}
+
+.list-container {
+  display: flex;
+  flex-direction: column;
+}
+
+select {
+  width: 100%;
+  height: 200px;
+}
+
+input {
+  margin-bottom: 10px;
+}
+
+.rounded-card {
+  border-radius: 15px; /* Rayon du bord pour arrondir */
+  padding: 10px 20px; /* Espacement à l'intérieur de la carte */
+}
+
+
+
+.custom-bg-color {
+  background-color: #0d47a1; /* Couleur bleue personnalisée */
+}
+
+/* Ajoutez ceci dans votre workflows.component.css */
+.notification-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: 5px; /* Ajustez cette valeur pour positionner horizontalement */
+  background-color: red;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-25%) translateX(25%); /* Ajustement fin */
+}
+
+
+
+

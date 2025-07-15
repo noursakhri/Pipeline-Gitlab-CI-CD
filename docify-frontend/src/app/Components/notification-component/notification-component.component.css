@@ -1,0 +1,70 @@
+.notification-container {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.notification-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.notification-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.notification-item {
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  &.unread {
+    background-color: rgba(13, 110, 253, 0.05);
+  }
+}
+
+.notification-title {
+  font-weight: 500;
+}
+
+.notification-description {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 576px) {
+  .notification-container {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .notification-list {
+    max-height: calc(100vh - 120px);
+  }
+
+  .notification-item {
+    padding: 0.75rem !important;
+  }
+
+  .notification-title, .notification-description {
+    font-size: 0.85rem;
+  }
+}
+
+:host-context(.modal-body) {
+  .notification-container {
+    border: none;
+    box-shadow: none !important;
+  }
+
+  .notification-list {
+    max-height: 50vh;
+  }
+}

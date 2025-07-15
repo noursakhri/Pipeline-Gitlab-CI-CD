@@ -1,0 +1,102 @@
+<!-- Partie bleue (50% de l'écran) -->
+<div class="blue-section">
+  <!-- Section bleue sans l'icône de retour -->
+</div>
+
+<!-- Partie blanche (50% de l'écran) -->
+<div class="white-section"></div>
+
+<!-- Carte de contenu centrée verticalement -->
+<div class="content-card-container">
+  <div class="content-card">
+    <!-- Logo -->
+    <div class="logo-container text-center">
+      <img src="./assets/logo2.png" alt="Logo" class="logo" style="max-width: 180px; height: auto;" />
+    </div>
+
+    <!-- Titre -->
+    <div class="row mb-1 mt-1">
+      <div class="col text-center">
+        <h2>Réinitialiser mot de passe</h2>
+      </div>
+    </div>
+
+    <!-- Affichage de chargement -->
+    <div *ngIf="tokenValid === null" class="loading text-center mb-2">
+      Validation du lien en cours...
+    </div>
+
+    <!-- Affichage d'erreur -->
+    <div *ngIf="tokenValid === false" class="error text-center mb-2">
+      {{ error || 'Le lien de réinitialisation est invalide ou a expiré' }}
+    </div>
+
+    <!-- Formulaire affiché si token valide -->
+    <ng-container *ngIf="tokenValid">
+      <form (ngSubmit)="onSubmit()" *ngIf="!message; else successMessage">
+
+        <!-- Nouveau mot de passe -->
+        <div class="row mb-3">
+          <div class="col">
+            <label for="password" class="form-label">Nouveau mot de passe</label>
+            <div class="input-group">
+              <input [type]="newPasswordType" id="password" class="form-control"
+                     [(ngModel)]="passwordValue" name="newPassword" required
+                     placeholder="Nouveau mot de passe" />
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePassword('new')">
+                <i class="fas" [ngClass]="passwordIconClass1"></i>
+              </button>
+            </div>
+            <div *ngIf="passwordValue && !isPasswordValid(passwordValue)" class="text-danger mt-1">
+              Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirmation mot de passe -->
+        <div class="row mb-3">
+          <div class="col">
+            <label for="confirmPassword" class="form-label">Confirmer le mot de passe</label>
+            <div class="input-group">
+              <input [type]="confirmPasswordType" id="confirmPassword" class="form-control"
+                     [(ngModel)]="confirmPasswordValue" name="confirmPassword" required
+                     placeholder="Confirmer le mot de passe" />
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePassword('confirm')">
+                <i class="fas" [ngClass]="passwordIconClass2"></i>
+              </button>
+            </div>
+            <div *ngIf="confirmPasswordValue && passwordValue !== confirmPasswordValue" class="text-danger mt-1">
+              Les mots de passe ne correspondent pas.
+            </div>
+          </div>
+        </div>
+
+
+
+
+        <!-- Bouton de soumission -->
+        <div class="row mb-3">
+          <div class="col text-center">
+            <button type="submit" class="btn2"
+                    [disabled]="isLoading || !isPasswordValid(passwordValue) || passwordValue !== confirmPasswordValue">
+              <span *ngIf="isLoading">Enregistrement...</span>
+              <span *ngIf="!isLoading">Réinitialiser</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div class="error text-center" *ngIf="error">{{ error }}</div>
+      </form>
+    </ng-container>
+
+    <!-- Message de succès -->
+    <ng-template #successMessage>
+      <div class="success text-center mt-3">
+        <p>{{ message }}</p>
+        <p>Redirection vers la page de connexion...</p>
+      </div>
+    </ng-template>
+
+  </div>
+</div>

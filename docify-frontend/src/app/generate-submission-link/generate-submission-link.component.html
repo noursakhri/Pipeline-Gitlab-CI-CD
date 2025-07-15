@@ -1,0 +1,80 @@
+<!-- generate-submission-link.component.html -->
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Générer un lien de soumission de documents</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Messages d'alerte -->
+                    <div *ngIf="errorMessage" class="alert alert-danger">
+                        {{ errorMessage }}
+                    </div>
+                    <div *ngIf="successMessage" class="alert alert-success">
+                        {{ successMessage }}
+                    </div>
+
+                    <!-- Formulaire -->
+                    <form [formGroup]="linkForm" (ngSubmit)="generateLink()">
+                        <div class="mb-3">
+                            <label for="workflowId" class="form-label">Workflow</label>
+                            <select id="workflowId" formControlName="workflowId" class="form-select">
+                                <option value="">Sélectionnez un workflow</option>
+                                <option *ngFor="let workflow of workflows" [value]="workflow.id">
+                                    {{ workflow.nom }}
+                                </option>
+                            </select>
+                            <div *ngIf="linkForm.get('workflowId')?.invalid && linkForm.get('workflowId')?.touched"
+                                class="text-danger">
+                                Veuillez sélectionner un workflow
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contactId" class="form-label">Contact</label>
+                            <select id="contactId" formControlName="contactId" class="form-select">
+                                <option value="">Sélectionnez un contact</option>
+                                <option *ngFor="let contact of contacts" [value]="contact.id">
+                                    {{ contact.prenom }} {{ contact.nom }} ({{ contact.email }})
+                                </option>
+                            </select>
+                            <div *ngIf="linkForm.get('contactId')?.invalid && linkForm.get('contactId')?.touched"
+                                class="text-danger">
+                                Veuillez sélectionner un contact
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="expirationDays" class="form-label">Durée de validité (jours)</label>
+                            <input type="number" id="expirationDays" formControlName="expirationDays"
+                                class="form-control" min="1" max="30">
+                            <div *ngIf="linkForm.get('expirationDays')?.invalid && linkForm.get('expirationDays')?.touched"
+                                class="text-danger">
+                                Veuillez entrer une durée valide (entre 1 et 30 jours)
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" [disabled]="linkForm.invalid || isLoading">
+                            <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status"
+                                aria-hidden="true"></span>
+                            Générer et envoyer le lien
+                        </button>
+                    </form>
+
+                    <!-- Lien généré -->
+                    <div *ngIf="generatedLink" class="mt-4">
+                        <h5>Lien généré :</h5>
+                        <div class="input-group">
+                            <input type="text" class="form-control" [value]="generatedLink" readonly>
+                            <button class="btn btn-outline-secondary" type="button" (click)="copyLink()">
+                                <i class="fas fa-copy"></i> Copier
+                            </button>
+                        </div>
+                        <small class="text-muted">Ce lien a été envoyé par email au contact sélectionné.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
