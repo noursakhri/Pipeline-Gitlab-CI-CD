@@ -15,7 +15,7 @@ build_backend:
   tags:
     - docker
   script:
-    - cd backend
+    - cd docify-backend
     - mvn clean package -DskipTests
     - docker build -t $IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA .
     - docker push $IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
@@ -25,7 +25,7 @@ build_frontend:
   tags:
     - docker
   script:
-    - cd frontend
+    - cd docify-frontend
     - npm install
     - npm run build --prod
     - docker build -t $IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA .
