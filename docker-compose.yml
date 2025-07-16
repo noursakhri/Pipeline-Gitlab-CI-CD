@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   frontend:
-    build: ./docify-frontend
+    image: registry.gitlab.com/noursakhri/docify/frontend:latest
     container_name: docify-frontend
     networks:
       - docify-net
@@ -11,7 +11,7 @@ services:
     restart: always
 
   backend:
-    build: ./docify-backend
+    image: registry.gitlab.com/noursakhri/docify/backend:latest
     container_name: docify-backend
     depends_on:
       mysql:
