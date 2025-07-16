@@ -3,9 +3,9 @@ stages:
   - deploy
 
 variables:
-  IMAGE_BACKEND: registry.gitlab.com/noursakhri/docify/backend
-  IMAGE_FRONTEND: registry.gitlab.com/noursakhri/docify/frontend
-  DOCKER_TLS_CERTDIR: ""  # empêche erreurs Docker dans GitLab Runner
+  IMAGE_BACKEND: registry.gitlab.com/noursakhri/prod1/backend
+  IMAGE_FRONTEND: registry.gitlab.com/noursakhri/prod1/frontend
+  DOCKER_TLS_CERTDIR: ""  # désactive TLS, utile pour éviter certains bugs Docker
 
 before_script:
   - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
@@ -13,7 +13,7 @@ before_script:
 build_backend:
   stage: build
   script:
-    - cd backend
+    - cd docify-backend
     - mvn clean package -DskipTests
     - docker build -t $IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA .
     - docker push $IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
@@ -21,7 +21,7 @@ build_backend:
 build_frontend:
   stage: build
   script:
-    - cd frontend
+    - cd docify-frontend
     - npm install
     - npm run build --prod
     - docker build -t $IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA .
@@ -32,14 +32,12 @@ deploy_prod:
   only:
     - master
   script:
-    # Installer ssh client si Alpine (sinon ignore)
-    - if command -v apk > /dev/null; then apk add --no-cache openssh-client; fi
+    - apk add --no-cache openssh-client
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H 192.168.1.23 >> ~/.ssh/known_hosts
-    - |
-      ssh hp@192.168.1.23 "
+    - ssh hp@192.168.1.23 "
         cd /home/hp/docify-deploy &&
         docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY &&
         docker-compose pull &&
