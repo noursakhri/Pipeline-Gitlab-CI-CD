@@ -7,18 +7,15 @@ stages:
 variables:
   IMAGE_BACKEND: registry.gitlab.com/noursakhri/docify/backend
   IMAGE_FRONTEND: registry.gitlab.com/noursakhri/docify/frontend
-  DOCKER_TLS_CERTDIR: ""  # Désactiver TLS pour Docker-in-Docker
+  DOCKER_TLS_CERTDIR: ""
   GIT_DEPTH: "1"
 
 before_script:
   - echo "Logging into Docker registry..."
   - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
-# =======================
-# BACKEND
-# =======================
-
 build_backend:
+  image: maven:3.8.5-openjdk-17
   stage: build
   tags: [docker]
   script:
@@ -26,6 +23,7 @@ build_backend:
     - mvn clean package -DskipTests
 
 test_backend:
+  image: maven:3.8.5-openjdk-17
   stage: test
   tags: [docker]
   script:
@@ -33,6 +31,9 @@ test_backend:
     - mvn test
 
 push_backend:
+  image: docker:latest
+  services:
+    - docker:dind
   stage: push
   tags: [docker]
   script:
@@ -40,11 +41,8 @@ push_backend:
     - docker build -t $IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA .
     - docker push $IMAGE_BACKEND:$CI_COMMIT_SHORT_SHA
 
-# =======================
-# FRONTEND
-# =======================
-
 build_frontend:
+  image: node:18
   stage: build
   tags: [docker]
   script:
@@ -53,6 +51,7 @@ build_frontend:
     - npm run build -- --configuration production
 
 test_frontend:
+  image: node:18
   stage: test
   tags: [docker]
   script:
@@ -60,6 +59,9 @@ test_frontend:
     - npm run test -- --watch=false --browsers=ChromeHeadless
 
 push_frontend:
+  image: docker:latest
+  services:
+    - docker:dind
   stage: push
   tags: [docker]
   script:
@@ -67,11 +69,8 @@ push_frontend:
     - docker build -t $IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA .
     - docker push $IMAGE_FRONTEND:$CI_COMMIT_SHORT_SHA
 
-# =======================
-# DEPLOY
-# =======================
-
 deploy_prod:
+  image: alpine:latest
   stage: deploy
   tags: [docker]
   only:
