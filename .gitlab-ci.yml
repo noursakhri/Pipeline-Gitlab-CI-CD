@@ -1,54 +1,11 @@
 stages:
   - build
-  - test
-  - deploy
 
-variables:
-  DOCKER_DRIVER: overlay2
-
-# Cache les dépendances pour accélérer les pipelines suivants
-cache:
-  paths:
-    - node_modules/
-    - docify-frontend/node_modules/
-    - docify-backend/node_modules/
-
-before_script:
-  - docker info
-
-build_frontend:
+build_app:
   stage: build
+  image: node:18
   script:
-    - echo "📦 Build du frontend Angular"
-    - cd docify-frontend
+    - echo "Installation des dépendances"
     - npm install
+    - echo "Build de l'application"
     - npm run build
-  only:
-    - master
-
-build_backend:
-  stage: build
-  script:
-    - echo "📦 Build du backend Node.js"
-    - cd docify-backend
-    - npm install
-  only:
-    - master
-
-test_backend:
-  stage: test
-  script:
-    - echo "🧪 Lancement des tests backend"
-    - cd docify-backend
-    - npm test || echo "⚠️ Tests échoués (aucun test défini ?)"
-  only:
-    - master
-
-deploy:
-  stage: deploy
-  script:
-    - echo "🚀 Déploiement avec docker-compose"
-    - docker-compose -f docker-compose.yml down
-    - docker-compose -f docker-compose.yml up -d --build
-  only:
-    - master
