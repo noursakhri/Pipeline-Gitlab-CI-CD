@@ -1,5 +1,6 @@
 stages:
   - build
+  - deploy
 
 build_app:
   stage: build
