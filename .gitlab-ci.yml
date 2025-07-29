@@ -1,7 +1,15 @@
 stages:
   - build
+  - docker_build
+  - push
   - deploy
 
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_HOST: tcp://docker:2375/
+  DOCKER_TLS_CERTDIR: ""
+
+# 1. Build Angular app
 build_app:
   stage: build
   image: node:18
@@ -16,17 +24,69 @@ build_app:
       - docify-frontend/dist/
     expire_in: 1 hour
 
-deploy_app:
-  stage: deploy
+# 2. Build Docker images for frontend, backend and caddy
+build_frontend:
+  stage: docker_build
   image: docker:latest
   services:
     - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375/
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - docker info
   script:
-    - echo "Déploiement del'application avec docker-compose"
-    - docker compose down
-    - docker compose up -d --build
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
+  tags:
+    - docker
+
+build_backend:
+  stage: docker_build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
+  tags:
+    - docker
+
+build_caddy:
+  stage: docker_build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA caddy
+  tags:
+    - docker
+
+# 3. Push all images to GitLab registry
+push_images:
+  stage: push
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA
+  tags:
+    - docker
+
+# 4. Deploy via SSH with docker-compose on remote server
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H 192.168.1.23 >> ~/.ssh/known_hosts
+  script:
+    - ssh hp@192.168.1.23 "
+        cd /home/hp/docify-deploy &&
+        echo \"$CI_REGISTRY_PASSWORD\" | docker login -u \"$CI_REGISTRY_USER\" --password-stdin $CI_REGISTRY &&
+        docker-compose pull &&
+        docker-compose up -d --build
+      "
+  only:
+    - main
+  tags:
+    - docker
