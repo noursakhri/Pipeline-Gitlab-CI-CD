@@ -7,6 +7,6 @@ build_app:
   script:
     - echo "Installation des dépendances"
     - cd docify-frontend
-    - npm install
+    - npm install --legacy-peer-deps
     - echo "Build de l'application Angular"
     - npx ng build --configuration production
