@@ -6,6 +6,7 @@ build_app:
   image: node:18
   script:
     - echo "Installation des dépendances"
+    - cd docify-frontend
     - npm install
-    - echo "Build de l'application"
-    - npm run build
+    - echo "Build de l'application Angular"
+    - npx ng build --configuration production
