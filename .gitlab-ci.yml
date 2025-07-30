@@ -45,7 +45,7 @@ build_backend_jar:
       - docify-backend/target/
     expire_in: 1 hour
 
-# Vérification du backend (facultatif/debug)
+# Debug: vérifier que pom.xml est bien là
 check_backend_files:
   stage: build
   image: alpine:latest
@@ -55,7 +55,7 @@ check_backend_files:
   only:
     - main
 
-# 2. Build Docker images
+# 2. Build Docker images (frontend & backend uniquement)
 build_frontend:
   stage: docker_build
   extends: .default-docker
@@ -72,13 +72,7 @@ build_backend:
   dependencies:
     - build_backend_jar
 
-build_caddy:
-  stage: docker_build
-  extends: .default-docker
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA caddy
-
-# 3. Push images
+# 3. Push images (frontend & backend uniquement)
 push_images:
   stage: push
   extends: .default-docker
@@ -86,7 +80,6 @@ push_images:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA
 
 # 4. Deploy
 deploy:
