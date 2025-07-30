@@ -6,8 +6,9 @@ stages:
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_HOST: tcp://docker:2375/
+  DOCKER_HOST: tcp://localhost:2375
   DOCKER_TLS_CERTDIR: ""
+
 
 # 1. Build Angular app
 build_app:
@@ -30,10 +31,21 @@ build_frontend:
   image: docker:latest
   services:
     - docker:dind
+    
   script:
     - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
   tags:
     - docker
+build_backend_jar:
+  stage: build
+  image: maven:3.9.5-eclipse-temurin-17
+  script:
+    - cd docify-backend
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - docify-backend/target/
+    expire_in: 1 hour
 
 build_backend:
   stage: docker_build
@@ -44,6 +56,8 @@ build_backend:
     - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
   tags:
     - docker
+  dependencies:
+    - build_backend_jar
 
 build_caddy:
   stage: docker_build
