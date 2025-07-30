@@ -6,8 +6,19 @@ stages:
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
+  DOCKER_TLS_CERTDIR: ""  # important pour désactiver TLS entre Docker client et dind
   DOCKER_HOST: tcp://docker:2375/
+
+.default-docker:
+  image: docker:24
+  services:
+    - name: docker:24-dind
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  tags: [docker]
+  before_script:
+    - docker info
 
 # 1. Build Angular app
 build_app:
@@ -21,16 +32,6 @@ build_app:
     paths:
       - docify-frontend/dist/
     expire_in: 1 hour
-check_backend_files:
-  stage: build
-  image: alpine:latest
-  script:
-    - echo "Contenu de docify-backend :"
-    - ls -la docify-backend
-    - echo "Vérification de pom.xml :"
-    - if [ -f docify-backend/pom.xml ]; then echo "pom.xml présent"; else echo "pom.xml manquant"; fi
-  only:
-    - main
 
 # 1b. Build backend JAR
 build_backend_jar:
@@ -44,72 +45,50 @@ build_backend_jar:
       - docify-backend/target/
     expire_in: 1 hour
 
+# Vérification du backend (facultatif/debug)
+check_backend_files:
+  stage: build
+  image: alpine:latest
+  script:
+    - ls -la docify-backend
+    - test -f docify-backend/pom.xml && echo "✅ pom.xml présent" || (echo "❌ pom.xml manquant" && exit 1)
+  only:
+    - main
+
 # 2. Build Docker images
 build_frontend:
   stage: docker_build
-  image: docker:24
-  services:
-    - name: docker:24-dind
-      alias: docker
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
-    privileged: true
+  extends: .default-docker
   script:
-    - docker info
     - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
-  tags: [docker]
+  dependencies:
+    - build_app
 
 build_backend:
   stage: docker_build
-  image: docker:24
-  services:
-    - name: docker:24-dind
-      alias: docker
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
-    privileged: true
+  extends: .default-docker
   script:
-    - docker info
     - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
   dependencies:
     - build_backend_jar
-  tags: [docker]
-
 
 build_caddy:
   stage: docker_build
-  image: docker:24
-  services:
-    - name: docker:24-dind
-      alias: docker
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
-    privileged: true
+  extends: .default-docker
   script:
     - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA docify-caddy
-  tags: [docker]
 
-
-# 3. Push to GitLab Container Registry
+# 3. Push images
 push_images:
   stage: push
-  image: docker:24
-  services:
-    - docker:24-dind
+  extends: .default-docker
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA
-  tags: [docker]
 
-# 4. Deploy via SSH with docker-compose
+# 4. Deploy
 deploy:
   stage: deploy
   image: alpine:latest
