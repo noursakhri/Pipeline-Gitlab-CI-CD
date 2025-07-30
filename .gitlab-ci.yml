@@ -1,10 +1,12 @@
 stages:
   - build
+  - docker_build
+  - push
   - deploy
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""  # désactive TLS pour Docker-in-Docker
+  DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375/
 
 .default-docker:
@@ -18,34 +20,59 @@ variables:
   before_script:
     - docker info
 
-# Build + push frontend
-build_and_push_frontend:
+# 1. Build Angular app (npm)
+build_app:
   stage: build
-  extends: .default-docker
+  image: node:18
   script:
     - cd docify-frontend
     - npm install --legacy-peer-deps
     - npx ng build --configuration production
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA .
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
-  only:
-    - main
+  artifacts:
+    paths:
+      - docify-frontend/dist/
+    expire_in: 1 hour
 
-# Build + push backend
-build_and_push_backend:
+# 1b. Build backend JAR (mvn)
+build_backend_jar:
   stage: build
-  extends: .default-docker
+  image: maven:3.9.5-eclipse-temurin-17
   script:
     - cd docify-backend
     - mvn clean package -DskipTests
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA .
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
-  only:
-    - main
+  artifacts:
+    paths:
+      - docify-backend/target/
+    expire_in: 1 hour
 
-# Déploiement
+# 2. Build Docker image frontend
+build_frontend:
+  stage: docker_build
+  extends: .default-docker
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
+  dependencies:
+    - build_app
+
+# 3. Build Docker image backend
+build_backend:
+  stage: docker_build
+  extends: .default-docker
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
+  dependencies:
+    - build_backend_jar
+
+# 4. Push images
+push_images:
+  stage: push
+  extends: .default-docker
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+
+# 5. Deploy
 deploy:
   stage: deploy
   image: alpine:latest
