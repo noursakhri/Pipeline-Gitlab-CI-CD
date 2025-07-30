@@ -21,6 +21,16 @@ build_app:
     paths:
       - docify-frontend/dist/
     expire_in: 1 hour
+check_backend_files:
+  stage: build
+  image: alpine:latest
+  script:
+    - echo "Contenu de docify-backend :"
+    - ls -la docify-backend
+    - echo "Vérification de pom.xml :"
+    - if [ -f docify-backend/pom.xml ]; then echo "pom.xml présent"; else echo "pom.xml manquant"; fi
+  only:
+    - main
 
 # 1b. Build backend JAR
 build_backend_jar:
