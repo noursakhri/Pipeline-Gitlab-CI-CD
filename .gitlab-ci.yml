@@ -76,7 +76,7 @@ build_caddy:
   stage: docker_build
   extends: .default-docker
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA docify-caddy
+    - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA caddy
 
 # 3. Push images
 push_images:
