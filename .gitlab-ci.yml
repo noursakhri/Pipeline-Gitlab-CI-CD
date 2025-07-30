@@ -51,10 +51,13 @@ build_frontend:
   services:
     - name: docker:24-dind
       alias: docker
+      command: ["--tls=false"]
   variables:
     DOCKER_TLS_CERTDIR: ""
     DOCKER_HOST: tcp://docker:2375
+    privileged: true
   script:
+    - docker info
     - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
   tags: [docker]
 
