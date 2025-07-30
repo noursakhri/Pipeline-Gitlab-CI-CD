@@ -65,12 +65,20 @@ build_backend:
   stage: docker_build
   image: docker:24
   services:
-    - docker:24-dind
+    - name: docker:24-dind
+      alias: docker
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
+    privileged: true
   script:
+    - docker info
     - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
-  tags: [docker]
   dependencies:
     - build_backend_jar
+  tags: [docker]
+
 
 build_caddy:
   stage: docker_build
@@ -78,12 +86,15 @@ build_caddy:
   services:
     - name: docker:24-dind
       alias: docker
+      command: ["--tls=false"]
   variables:
     DOCKER_TLS_CERTDIR: ""
     DOCKER_HOST: tcp://docker:2375
+    privileged: true
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA caddy
+    - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA docify-caddy
   tags: [docker]
+
 
 # 3. Push to GitLab Container Registry
 push_images:
