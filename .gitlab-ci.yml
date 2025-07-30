@@ -1,12 +1,10 @@
 stages:
   - build
-  - docker_build
-  - push
   - deploy
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""  # important pour désactiver TLS entre Docker client et dind
+  DOCKER_TLS_CERTDIR: ""  # désactive TLS pour Docker-in-Docker
   DOCKER_HOST: tcp://docker:2375/
 
 .default-docker:
@@ -20,68 +18,34 @@ variables:
   before_script:
     - docker info
 
-# 1. Build Angular app
-build_app:
+# Build + push frontend
+build_and_push_frontend:
   stage: build
-  image: node:18
+  extends: .default-docker
   script:
     - cd docify-frontend
     - npm install --legacy-peer-deps
     - npx ng build --configuration production
-  artifacts:
-    paths:
-      - docify-frontend/dist/
-    expire_in: 1 hour
-
-# 1b. Build backend JAR
-build_backend_jar:
-  stage: build
-  image: maven:3.9.5-eclipse-temurin-17
-  script:
-    - cd docify-backend
-    - mvn clean package -DskipTests
-  artifacts:
-    paths:
-      - docify-backend/target/
-    expire_in: 1 hour
-
-# Debug: vérifier que pom.xml est bien là
-check_backend_files:
-  stage: build
-  image: alpine:latest
-  script:
-    - ls -la docify-backend
-    - test -f docify-backend/pom.xml && echo "✅ pom.xml présent" || (echo "❌ pom.xml manquant" && exit 1)
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA .
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
   only:
     - main
 
-# 2. Build Docker images (frontend & backend uniquement)
-build_frontend:
-  stage: docker_build
+# Build + push backend
+build_and_push_backend:
+  stage: build
   extends: .default-docker
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
-  dependencies:
-    - build_app
-
-build_backend:
-  stage: docker_build
-  extends: .default-docker
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
-  dependencies:
-    - build_backend_jar
-
-# 3. Push images (frontend & backend uniquement)
-push_images:
-  stage: push
-  extends: .default-docker
-  script:
+    - cd docify-backend
+    - mvn clean package -DskipTests
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA .
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+  only:
+    - main
 
-# 4. Deploy
+# Déploiement
 deploy:
   stage: deploy
   image: alpine:latest
