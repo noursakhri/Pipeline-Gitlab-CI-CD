@@ -6,36 +6,23 @@ stages:
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_HOST: tcp://localhost:2375
   DOCKER_TLS_CERTDIR: ""
-
+  DOCKER_HOST: tcp://docker:2375/
 
 # 1. Build Angular app
 build_app:
   stage: build
   image: node:18
   script:
-    - echo "Installation des dépendances"
     - cd docify-frontend
     - npm install --legacy-peer-deps
-    - echo "Build de l'application Angular"
     - npx ng build --configuration production
   artifacts:
     paths:
       - docify-frontend/dist/
     expire_in: 1 hour
 
-# 2. Build Docker images for frontend, backend and caddy
-build_frontend:
-  stage: docker_build
-  image: docker:latest
-  services:
-    - docker:dind
-    
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
-  tags:
-    - docker
+# 1b. Build backend JAR
 build_backend_jar:
   stage: build
   image: maven:3.9.5-eclipse-temurin-17
@@ -47,43 +34,50 @@ build_backend_jar:
       - docify-backend/target/
     expire_in: 1 hour
 
+# 2. Build Docker images
+build_frontend:
+  stage: docker_build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA docify-frontend
+  tags: [docker]
+
 build_backend:
   stage: docker_build
-  image: docker:latest
+  image: docker:24
   services:
-    - docker:dind
+    - docker:24-dind
   script:
     - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA docify-backend
-  tags:
-    - docker
+  tags: [docker]
   dependencies:
     - build_backend_jar
 
 build_caddy:
   stage: docker_build
-  image: docker:latest
+  image: docker:24
   services:
-    - docker:dind
+    - docker:24-dind
   script:
     - docker build -t $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA caddy
-  tags:
-    - docker
+  tags: [docker]
 
-# 3. Push all images to GitLab registry
+# 3. Push to GitLab Container Registry
 push_images:
   stage: push
-  image: docker:latest
+  image: docker:24
   services:
-    - docker:dind
+    - docker:24-dind
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/caddy:$CI_COMMIT_SHORT_SHA
-  tags:
-    - docker
+  tags: [docker]
 
-# 4. Deploy via SSH with docker-compose on remote server
+# 4. Deploy via SSH with docker-compose
 deploy:
   stage: deploy
   image: alpine:latest
@@ -102,5 +96,4 @@ deploy:
       "
   only:
     - main
-  tags:
-    - docker
+  tags: [docker]
